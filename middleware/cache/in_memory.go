@@ -13,15 +13,10 @@ type TTLCache struct {
 var _ Storage = (*TTLCache)(nil)
 
 func NewInMemoryCache(duration time.Duration, maxObjects int) *TTLCache {
-	return &TTLCache{
-		cache: expirable.NewLRU[string, string](maxObjects, nil, duration),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (t *TTLCache) Get(key string) (string, bool) {
-	return t.cache.Get(key)
-}
+func (t *TTLCache) Get(key string) (string, bool) { _ = "STUB: not implemented"; return "", false }
 
-func (t *TTLCache) Set(key, value string) {
-	t.cache.Add(key, value)
-}
+func (t *TTLCache) Set(key, value string) { _ = "STUB: not implemented"; return }

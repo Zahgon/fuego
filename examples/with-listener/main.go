@@ -23,6 +23,4 @@ func main() {
 	s.Run()
 }
 
-func helloWorld(c fuego.ContextNoBody) (string, error) {
-	return "Hello, World!", nil
-}
+func helloWorld(c fuego.ContextNoBody) (string, error) { _ = "STUB: not implemented"; return "", nil }

@@ -1,12 +1,7 @@
 package fuego
 
 import (
-	"context"
-	"fmt"
 	"net/http"
-	"net/url"
-	"strconv"
-	"strings"
 
 	"github.com/go-fuego/fuego/internal"
 )
@@ -28,183 +23,126 @@ type MockContext[B, P any] struct {
 
 // NewMockContext creates a new MockContext instance with the provided body
 func NewMockContext[B, P any](body B, params P) *MockContext[B, P] {
-	return &MockContext[B, P]{
-		CommonContext: internal.CommonContext[B]{
-			CommonCtx:         context.Background(),
-			UrlValues:         make(url.Values),
-			OpenAPIParams:     make(map[string]internal.OpenAPIParam),
-			DefaultStatusCode: http.StatusOK,
-		},
-		RequestBody: body,
-		Headers:     make(http.Header),
-		PathParams:  make(map[string]string),
-		Cookies:     make(map[string]*http.Cookie),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewMockContextNoBody creates a new MockContext suitable for a request & controller with no body
-func NewMockContextNoBody() *MockContext[any, any] {
-	return NewMockContext[any, any](nil, nil)
-}
+func NewMockContextNoBody() *MockContext[any, any] { _ = "STUB: not implemented"; return nil }
 
 var _ ContextWithBody[string] = &MockContext[string, any]{}
 
 // Body returns the body after running transform and validation,
 // matching the behavior of the real context.
-func (m *MockContext[B, P]) Body() (B, error) {
-	return TransformAndValidate(m.Context(), m.RequestBody)
-}
+func (m *MockContext[B, P]) Body() (B, error) { _ = "STUB: not implemented"; return *new(B), nil }
 
 // MustBody returns the body or panics if there's an error
 func (m *MockContext[B, P]) MustBody() B {
-	return m.RequestBody
+	_ = "STUB: not implemented"
+	return *
+
+	// Params returns the previously set params value
+	new(B)
 }
 
-// Params returns the previously set params value
-func (m *MockContext[B, P]) Params() (P, error) {
-	return m.RequestParams, nil
-}
+func (m *MockContext[B, P]) Params() (P, error) { _ = "STUB: not implemented"; return *new(P), nil }
 
 // MustParams returns the params or panics if there's an error
 func (m *MockContext[B, P]) MustParams() P {
-	return m.RequestParams
+	_ = "STUB: not implemented"
+	return *
+
+	// HasHeader checks if a header exists
+	new(P)
 }
 
-// HasHeader checks if a header exists
-func (m *MockContext[B, P]) HasHeader(key string) bool {
-	_, exists := m.Headers[key]
-	return exists
-}
+func (m *MockContext[B, P]) HasHeader(key string) bool { _ = "STUB: not implemented"; return false }
 
 // HasCookie checks if a cookie exists
-func (m *MockContext[B, P]) HasCookie(key string) bool {
-	_, exists := m.Cookies[key]
-	return exists
-}
+func (m *MockContext[B, P]) HasCookie(key string) bool { _ = "STUB: not implemented"; return false }
 
 // Header returns the value of the specified header
-func (m *MockContext[B, P]) Header(key string) string {
-	return m.Headers.Get(key)
-}
+func (m *MockContext[B, P]) Header(key string) string { _ = "STUB: not implemented"; return "" }
 
 // SetHeader sets a header in the mock context
-func (m *MockContext[B, P]) SetHeader(key, value string) {
-	m.Headers.Set(key, value)
-}
+func (m *MockContext[B, P]) SetHeader(key, value string) { _ = "STUB: not implemented"; return }
 
 // PathParam returns a mock path parameter
-func (m *MockContext[B, P]) PathParam(name string) string {
-	return m.PathParams[name]
-}
+func (m *MockContext[B, P]) PathParam(name string) string { _ = "STUB: not implemented"; return "" }
 
 func (m *MockContext[B, P]) PathParamIntErr(name string) (int, error) {
-	return strconv.Atoi(m.PathParams[name])
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *MockContext[B, P]) PathParamInt(name string) int {
-	if i, err := m.PathParamIntErr(name); err == nil {
-		return i
-	}
-	return 0
-}
+func (m *MockContext[B, P]) PathParamInt(name string) int { _ = "STUB: not implemented"; return 0 }
 
 func (m *MockContext[B, P]) SetRequest(r *http.Request) {
-	m.request = r
+	_ = "STUB: not implemented"
+
+	// Request returns the mock request
+	return
 }
 
-// Request returns the mock request
 func (m *MockContext[B, P]) Request() *http.Request {
-	return m.request
+	_ = "STUB: not implemented"
+
+	// Response returns the mock response writer
+	return nil
 }
 
-// Response returns the mock response writer
 func (m *MockContext[B, P]) Response() http.ResponseWriter {
-	return m.response
+	_ = "STUB: not implemented"
+
+	// SetStatus sets the response status code
+	return *new(http.ResponseWriter)
 }
 
-// SetStatus sets the response status code
-func (m *MockContext[B, P]) SetStatus(code int) {
-	if m.response != nil {
-		m.response.WriteHeader(code)
-	}
-}
+func (m *MockContext[B, P]) SetStatus(code int) { _ = "STUB: not implemented"; return }
 
 // Cookie returns a mock cookie
 func (m *MockContext[B, P]) Cookie(name string) (*http.Cookie, error) {
-	cookie, exists := m.Cookies[name]
-	if !exists {
-		return nil, http.ErrNoCookie
-	}
-	return cookie, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // SetCookie sets a cookie in the mock context
-func (m *MockContext[B, P]) SetCookie(cookie http.Cookie) {
-	m.Cookies[cookie.Name] = &cookie
-}
+func (m *MockContext[B, P]) SetCookie(cookie http.Cookie) { _ = "STUB: not implemented"; return }
 
 // MainLang returns the main language from Accept-Language header
-func (m *MockContext[B, P]) MainLang() string {
-	lang := m.Headers.Get("Accept-Language")
-	if lang == "" {
-		return ""
-	}
-	return strings.Split(strings.Split(lang, ",")[0], "-")[0]
-}
+func (m *MockContext[B, P]) MainLang() string { _ = "STUB: not implemented"; return "" }
 
 // MainLocale returns the main locale from Accept-Language header
-func (m *MockContext[B, P]) MainLocale() string {
-	return m.Headers.Get("Accept-Language")
-}
+func (m *MockContext[B, P]) MainLocale() string { _ = "STUB: not implemented"; return "" }
 
 // Redirect returns a redirect response
 func (m *MockContext[B, P]) Redirect(code int, location string) (any, error) {
-	if m.response != nil {
-		http.Redirect(m.response, m.request, location, code)
-	}
-	return nil, nil
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }
 
 // Render is a mock implementation that does nothing
 func (m *MockContext[B, P]) Render(templateToExecute string, data any, templateGlobsToOverride ...string) (CtxRenderer, error) {
-	panic("not implemented")
+	_ = "STUB: not implemented"
+	return *
+
+	// SetQueryParam adds a query parameter to the mock context with OpenAPI validation
+	new(CtxRenderer), nil
 }
 
-// SetQueryParam adds a query parameter to the mock context with OpenAPI validation
 func (m *MockContext[B, P]) SetQueryParam(name, value string) *MockContext[B, P] {
-	param := OpenAPIParam{
-		Name:   name,
-		GoType: "string",
-		Type:   "query",
-	}
-
-	m.OpenAPIParams[name] = param
-	m.UrlValues.Set(name, value)
-	return m
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetQueryParamInt adds an integer query parameter to the mock context with OpenAPI validation
 func (m *MockContext[B, P]) SetQueryParamInt(name string, value int) *MockContext[B, P] {
-	param := OpenAPIParam{
-		Name:   name,
-		GoType: "integer",
-		Type:   "query",
-	}
-
-	m.OpenAPIParams[name] = param
-	m.UrlValues.Set(name, fmt.Sprintf("%d", value))
-	return m
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetQueryParamBool adds a boolean query parameter to the mock context with OpenAPI validation
 func (m *MockContext[B, P]) SetQueryParamBool(name string, value bool) *MockContext[B, P] {
-	param := OpenAPIParam{
-		Name:   name,
-		GoType: "boolean",
-		Type:   "query",
-	}
-
-	m.OpenAPIParams[name] = param
-	m.UrlValues.Set(name, fmt.Sprintf("%t", value))
-	return m
+	_ = "STUB: not implemented"
+	return nil
 }

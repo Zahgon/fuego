@@ -2,16 +2,11 @@ package main
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"strings"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/go-fuego/fuego"
-	"github.com/go-fuego/fuego/extra/fuegogin"
-	"github.com/go-fuego/fuego/option"
-	"github.com/go-fuego/fuego/param"
 )
 
 type HelloRequest struct {
@@ -35,75 +30,37 @@ func main() {
 	}
 }
 
-func server() (*gin.Engine, *fuego.OpenAPI) {
-	ginRouter := gin.Default()
-	engine := fuego.NewEngine()
+func server() (*gin.Engine, *fuego.OpenAPI) { _ = "STUB: not implemented"; return nil, nil }
 
-	// Register Gin controller
-	ginRouter.GET("/gin", ginController)
+// Register Gin controller
 
-	// Incrementally add OpenAPI spec
-	// 1️⃣ Level 1: Register Gin controller to Gin router, plugs Fuego OpenAPI route declaration
-	fuegogin.GetGin(engine, ginRouter, "/gin-with-openapi", ginController)
+// Incrementally add OpenAPI spec
+// 1️⃣ Level 1: Register Gin controller to Gin router, plugs Fuego OpenAPI route declaration
 
-	// 2️⃣ Level 2: Register Gin controller to Gin router, manually add options (not checked inside the Gin controller)
-	fuegogin.GetGin(engine, ginRouter, "/gin-with-openapi-and-options", ginController,
-		// OpenAPI options
-		option.Summary("Gin controller with options"),
-		option.Description("Some description"),
-		option.OperationID("MyCustomOperationID"),
-		option.Tags("Gin"),
-	)
+// 2️⃣ Level 2: Register Gin controller to Gin router, manually add options (not checked inside the Gin controller)
 
-	// 3️⃣ Level 3: Register Fuego controller to Gin router. Fuego take care of serialization/deserialization, error handling, content-negotiation, etc.
-	fuegogin.Get(engine, ginRouter, "/fuego", fuegoControllerGet)
+// OpenAPI options
 
-	// 4️⃣ Level 4: Add some options to the POST endpoint (checks at start-time + validations at request time)
-	fuegogin.Post(engine, ginRouter, "/fuego-with-options", fuegoControllerPost,
-		// OpenAPI options
-		option.Description("Some description"),
-		option.OperationID("SomeOperationID"),
-		option.AddError(409, "Name Already Exists"),
-		option.DefaultStatusCode(201),
-		option.Tags("Fuego"),
+// 3️⃣ Level 3: Register Fuego controller to Gin router. Fuego take care of serialization/deserialization, error handling, content-negotiation, etc.
 
-		// Add some parameters.
-		option.Query("name", "Your name", param.Example("name example", "John Carmack")),
-		option.Header("X-Request-ID", "Request ID", param.Default("123456")),
-		option.Header("Content-Type", "Content Type", param.Default("application/json")),
-	)
+// 4️⃣ Level 4: Add some options to the POST endpoint (checks at start-time + validations at request time)
 
-	// Supports groups & path parameters even for gin handlers
-	group := ginRouter.Group("/my-group/:id")
-	fuegogin.Get(engine, group, "/fuego", fuegoControllerGet,
-		option.Summary("Route with group and id"),
-		option.Tags("Fuego"),
-	)
+// OpenAPI options
 
-	engine.RegisterOpenAPIRoutes(&fuegogin.OpenAPIHandler{GinEngine: ginRouter})
+// Add some parameters.
 
-	// Serve the OpenAPI spec
-	return ginRouter, engine.OpenAPI
-}
+// Supports groups & path parameters even for gin handlers
+
+// Serve the OpenAPI spec
 
 func (h *HelloRequest) InTransform(ctx context.Context) error {
+	_ = "STUB: not implemented"
 	// Transformation
-	h.Word = strings.ToLower(h.Word)
-
-	// Custom validation, with fuego provided error
-	if h.Word == "apple" {
-		return fuego.BadRequestError{Title: "Word not allowed", Err: errors.New("forbidden word"), Detail: "The word 'apple' is not allowed"}
-	}
-
-	// Custom validation, with basic error
-	if h.Word == "banana" {
-		return errors.New("banana is not allowed")
-	}
-
-	// Context-based transformation
-	if user := ctx.Value("user"); user == "secret agent" {
-		h.Word = "*****"
-	}
-
 	return nil
 }
+
+// Custom validation, with fuego provided error
+
+// Custom validation, with basic error
+
+// Context-based transformation

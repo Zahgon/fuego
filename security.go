@@ -3,14 +3,9 @@ package fuego
 import (
 	"context"
 	"crypto/ecdsa"
-	"crypto/elliptic"
-	"crypto/rand"
 	"errors"
-	"log/slog"
 	"net/http"
 	"regexp"
-	"slices"
-	"strings"
 	"time"
 
 	"github.com/golang-jwt/jwt/v5"
@@ -48,73 +43,27 @@ type Security struct {
 	ExpiresInterval time.Duration
 }
 
-func NewSecurity() Security {
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		panic(err)
-	}
-
-	return Security{
-		key:             key,
-		Now:             time.Now,
-		ExpiresInterval: 24 * time.Hour,
-	}
-}
+func NewSecurity() Security { _ = "STUB: not implemented"; return *new(Security) }
 
 // GenerateToken generates a JWT token with the given claims.
 // The claims must be a jwt.MapClaims or embed jwt.RegisteredClaims.
 func (security Security) GenerateToken(claims jwt.Claims) (token string, err error) {
-	if _, ok := claims.(jwt.MapClaims); ok {
-		claims.(jwt.MapClaims)["iat"] = security.Now().Unix()
-	}
-
-	tok := jwt.NewWithClaims(jwt.SigningMethodES256, claims)
-
-	return tok.SignedString(security.key)
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 // GenerateTokenToCookies generates a JWT token with the given claims and writes it to the cookies.
 func (security Security) GenerateTokenToCookies(claims jwt.Claims, w http.ResponseWriter) (string, error) {
-	token, err := security.GenerateToken(claims)
-	if err != nil {
-		return "", err
-	}
-
-	http.SetCookie(w, &http.Cookie{
-		Name:     JWTCookieName,
-		Value:    token,
-		Expires:  security.Now().Add(security.ExpiresInterval),
-		HttpOnly: true,
-		// SameSite: http.SameSiteStrictMode,
-		// Secure:   true,
-		MaxAge: int(security.ExpiresInterval.Seconds()),
-	})
-
-	return token, nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
+// SameSite: http.SameSiteStrictMode,
+// Secure:   true,
+
 func (security Security) ValidateToken(token string) (*jwt.Token, error) {
-	t, err := jwt.Parse(token, func(token *jwt.Token) (any, error) {
-		return security.key.Public(), nil
-	},
-		jwt.WithStrictDecoding(),
-		jwt.WithValidMethods([]string{"ES256"}),
-		jwt.WithLeeway(5*time.Second),
-		jwt.WithIssuedAt(),
-	)
-	if err != nil {
-		return nil, err
-	}
-
-	iat, err := t.Claims.GetIssuedAt()
-	if err != nil {
-		return nil, UnauthorizedError{Title: "No Issued date found", Err: err}
-	}
-	if iat == nil || float64(iat.Unix())+security.ExpiresInterval.Seconds() < float64(security.Now().Unix()) {
-		return nil, UnauthorizedError{Title: "Token expired"}
-	}
-
-	return t, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 type AutoAuthConfig struct {
@@ -129,7 +78,8 @@ const (
 )
 
 func WithValue(ctx context.Context, val any) context.Context {
-	return context.WithValue(ctx, contextKeyJWT, val)
+	_ = "STUB: not implemented"
+	return *new(context.Context)
 }
 
 // TokenFromContext returns the validated token from the context, if found.
@@ -139,16 +89,8 @@ func WithValue(ctx context.Context, val any) context.Context {
 //
 //	token, err := fuego.TokenFromContext[MyCustomTokenType](ctx.Context())
 func TokenFromContext(ctx context.Context) (jwt.Claims, error) {
-	value := ctx.Value(contextKeyJWT)
-	if value == nil {
-		return nil, UnauthorizedError{Title: "Could not find token in context"}
-	}
-	claims, ok := value.(jwt.MapClaims)
-	if !ok {
-		return nil, UnauthorizedError{Title: "Invalid token type"}
-	}
-
-	return claims, nil
+	_ = "STUB: not implemented"
+	return *new(jwt.Claims), nil
 }
 
 // GetToken returns the validated token from the context, if found.
@@ -157,117 +99,53 @@ func TokenFromContext(ctx context.Context) (jwt.Claims, error) {
 //
 //	token, err := fuego.GetToken[MyCustomTokenType](ctx.Context())
 func GetToken[T any](ctx context.Context) (T, error) {
-	var myClaims T
-	claims, err := TokenFromContext(ctx)
-	if err != nil {
-		return myClaims, err
-	}
-
-	myClaims, ok := claims.(T)
-	if !ok {
-		return myClaims, UnauthorizedError{Title: "Invalid token type"}
-	}
-
-	return myClaims, nil
+	_ = "STUB: not implemented"
+	return *new(T), nil
 }
 
 func TokenFromHeader(r *http.Request) string {
+	_ = "STUB: not implemented"
 	// Get the authorizationHeader from the header
-	authorizationHeader := r.Header.Get("Authorization")
-	if authorizationHeader == "" {
-		return ""
-	}
-
-	if len(authorizationHeader) < 7 {
-		return ""
-	}
-
-	if !strings.HasPrefix(authorizationHeader, "Bearer ") {
-		return ""
-	}
-
-	// Removes "Bearer " from the header
-	return strings.TrimSpace(authorizationHeader[7:])
+	return ""
 }
+
+// Removes "Bearer " from the header
 
 const JWTCookieName = "jwt_token"
 
-func TokenFromCookie(r *http.Request) string {
-	cookie, err := r.Cookie(JWTCookieName)
-	if err != nil {
-		return ""
-	}
+func TokenFromCookie(r *http.Request) string { _ = "STUB: not implemented"; return "" }
 
-	return cookie.Value
-}
-
-func TokenFromQueryParam(r *http.Request) string {
-	return r.FormValue("jwt")
-}
+func TokenFromQueryParam(r *http.Request) string { _ = "STUB: not implemented"; return "" }
 
 // TokenToContext is a middleware that checks if the user is authenticated from various authentication methods.
 // Once found, the token is parsed, validated and the claims are set in the context.
 // TLDR: after this middleware, the token is either non-existent or validated.
 // You can use [TokenFromContext] to get the claims
 func (security Security) TokenToContext(searchFunc ...func(*http.Request) string) func(next http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Get the authorizationHeader from the header
-			token := ""
-			for _, f := range searchFunc {
-				token = f(r)
-				if token != "" {
-					break
-				}
-			}
-
-			if token == "" {
-				// Unauthenticated, might be legit
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			// Validate the token
-			t, err := security.ValidateToken(token)
-			if err != nil {
-				SendJSONError(w, r, err)
-				return
-			}
-
-			// Get the claims
-			claims := t.Claims.(jwt.MapClaims)
-
-			// Set the subject and roles in the context
-			ctx := r.Context()
-			ctx = context.WithValue(ctx, contextKeyJWT, claims)
-			r = r.WithContext(ctx)
-
-			// Call the next handler
-			next.ServeHTTP(w, r)
-		})
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// Get the authorizationHeader from the header
+
+// Unauthenticated, might be legit
+
+// Validate the token
+
+// Get the claims
+
+// Set the subject and roles in the context
+
+// Call the next handler
+
 func checkRolesOr(acceptedRoles ...string) func(userRoles ...string) bool {
-	return func(userRoles ...string) bool {
-		if len(acceptedRoles) == 0 {
-			slog.Warn("You are using AuthWall with no accepted roles. This means that no users can be accepted.")
-		}
-
-		for _, role := range acceptedRoles {
-			if slices.Contains(userRoles, role) {
-				return true
-			}
-		}
-
-		return false
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func checkRolesRegex(acceptedRolesRegex *regexp.Regexp) func(userRoles ...string) bool {
-	return func(userRoles ...string) bool {
-		return slices.ContainsFunc(userRoles, acceptedRolesRegex.MatchString)
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // AuthWall is a middleware that checks if the user is authorized.
@@ -281,7 +159,8 @@ func checkRolesRegex(acceptedRolesRegex *regexp.Regexp) func(userRoles ...string
 //
 // See the tests for more examples.
 func AuthWall(authorizedRoles ...string) func(next http.Handler) http.Handler {
-	return authWall(checkRolesOr(authorizedRoles...))
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // AuthWallRegexp is a middleware that checks if the user is authorized.
@@ -294,7 +173,8 @@ func AuthWall(authorizedRoles ...string) func(next http.Handler) http.Handler {
 //
 // See the tests for more examples.
 func AuthWallRegexp(acceptedRolesRegex *regexp.Regexp) func(next http.Handler) http.Handler {
-	return authWall(checkRolesRegex(acceptedRolesRegex))
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // AuthWallRegex is a middleware that checks if the user is authorized.
@@ -306,40 +186,24 @@ func AuthWallRegexp(acceptedRolesRegex *regexp.Regexp) func(next http.Handler) h
 //
 // See the tests for more examples.
 func AuthWallRegex(acceptedRolesRegex string) func(next http.Handler) http.Handler {
-	re := regexp.MustCompile(acceptedRolesRegex)
-	return AuthWallRegexp(re)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // AuthWall is a middleware that checks if the user is authorized.
 // It takes a function that checks if the user is authorized.
 func authWall(authorizeFunc func(userRoles ...string) bool) func(next http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			// Get the authorizationHeader from the context (set by TokenToContext)
-			claims, err := TokenFromContext(r.Context())
-			if err != nil {
-				SendJSONError(w, r, UnauthorizedError{Title: "Unauthorized"})
-				return
-			}
-
-			// Get the subject and userRoles from the claims
-			userRoles, ok := claims.(jwt.MapClaims)["roles"].([]string)
-			if !ok {
-				SendJSONError(w, r, UnauthorizedError{Title: "Could not find roles in token"})
-				return
-			}
-
-			// Check if the user is authorized
-			if !authorizeFunc(userRoles...) {
-				SendJSONError(w, r, ForbiddenError{Title: "Access denied"})
-				return
-			}
-
-			// Call the next handler
-			next.ServeHTTP(w, r)
-		})
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Get the authorizationHeader from the context (set by TokenToContext)
+
+// Get the subject and userRoles from the claims
+
+// Check if the user is authorized
+
+// Call the next handler
 
 type tokenResponse struct {
 	Token string `json:"token"`
@@ -378,32 +242,15 @@ type tokenResponse struct {
 //			Username: "myUsername",
 //		}, nil
 func (security Security) StdLoginHandler(verifyUserInfo func(r *http.Request) (jwt.Claims, error)) func(w http.ResponseWriter, r *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		claims, err := verifyUserInfo(r)
-		if err != nil {
-			SendJSONError(w, r, err)
-			return
-		}
-
-		// Send the token to the cookies
-		token, err := security.GenerateTokenToCookies(claims, w)
-		if err != nil {
-			SendJSONError(w, r, err)
-			return
-		}
-
-		// Send the token to the response
-		// no need to check err as SendJSON
-		// responds with a 500 on error to the client
-		_ = SendJSON(
-			w,
-			r,
-			tokenResponse{
-				Token: token,
-			},
-		)
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Send the token to the cookies
+
+// Send the token to the response
+// no need to check err as SendJSON
+// responds with a 500 on error to the client
 
 type LoginPayload struct {
 	User     string `json:"user" validate:"required"` // Might be an email, a username, or anything else that identifies uniquely the user
@@ -443,29 +290,13 @@ type LoginPayload struct {
 //			Username: "myUsername",
 //		}, nil
 func (security Security) LoginHandler(verifyUserInfo func(user, password string) (jwt.Claims, error)) func(ContextWithBody[LoginPayload]) (tokenResponse, error) {
-	return func(c ContextWithBody[LoginPayload]) (tokenResponse, error) {
-		body, err := c.Body()
-		if err != nil {
-			return tokenResponse{}, err
-		}
-
-		claims, err := verifyUserInfo(body.User, body.Password)
-		if err != nil {
-			return tokenResponse{}, err
-		}
-
-		// Send the token to the cookies
-		token, err := security.GenerateTokenToCookies(claims, c.Response())
-		if err != nil {
-			return tokenResponse{}, err
-		}
-
-		// Send the token to the response
-		return tokenResponse{
-			Token: token,
-		}, nil
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Send the token to the cookies
+
+// Send the token to the response
 
 // RefreshHandler is a premade refresh handler.
 // It refreshes the token with the same information as the previous one, but with a new issued date.
@@ -474,30 +305,15 @@ func (security Security) LoginHandler(verifyUserInfo func(user, password string)
 //
 //	fuego.PostStd(s, "/auth/refresh", security.RefreshHandler)
 func (security Security) RefreshHandler(w http.ResponseWriter, r *http.Request) {
-	claims, err := TokenFromContext(r.Context())
-	if err != nil {
-		SendJSONError(w, r, UnauthorizedError{Title: "Could not find token in context"})
-		return
-	}
-
-	// Send the token to the cookies
-	token, err := security.GenerateTokenToCookies(claims, w)
-	if err != nil {
-		SendJSONError(w, r, err)
-		return
-	}
-
-	// Send the token to the response
-	// no need to check err as SendJSON
-	// responds with a 500 on error to the client
-	_ = SendJSON(
-		w,
-		nil,
-		tokenResponse{
-			Token: token,
-		},
-	)
+	_ = "STUB: not implemented"
+	return
 }
+
+// Send the token to the cookies
+
+// Send the token to the response
+// no need to check err as SendJSON
+// responds with a 500 on error to the client
 
 // CookieLogoutHandler generates a JWT token with the given claims and writes it to the cookies.
 // Usage:
@@ -506,8 +322,6 @@ func (security Security) RefreshHandler(w http.ResponseWriter, r *http.Request) 
 //
 // Dependency to [Security] is for symmetry with [RefreshHandler].
 func (security Security) CookieLogoutHandler(w http.ResponseWriter, r *http.Request) {
-	http.SetCookie(w, &http.Cookie{
-		Name:    JWTCookieName,
-		Expires: security.Now().Add(-security.ExpiresInterval),
-	})
+	_ = "STUB: not implemented"
+	return
 }

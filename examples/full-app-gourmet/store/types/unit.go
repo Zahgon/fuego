@@ -1,7 +1,5 @@
 package types
 
-import "fmt"
-
 type Unit string
 
 const (
@@ -23,15 +21,6 @@ type InvalidUnitError struct {
 	Unit Unit
 }
 
-func (e InvalidUnitError) Error() string {
-	return fmt.Sprintf("invalid unit %s. Valid units are: %v", e.Unit, UnitValues)
-}
+func (e InvalidUnitError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (u Unit) Valid() bool {
-	for _, v := range UnitValues {
-		if v == u {
-			return true
-		}
-	}
-	return false
-}
+func (u Unit) Valid() bool { _ = "STUB: not implemented"; return false }

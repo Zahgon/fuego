@@ -1,7 +1,5 @@
 package types
 
-import "fmt"
-
 type WhenToEat string
 
 const (
@@ -23,15 +21,6 @@ type InvalidWhenToEatError struct {
 	WhenToEat WhenToEat
 }
 
-func (e InvalidWhenToEatError) Error() string {
-	return fmt.Sprintf("invalid WhenToEat %s. Valid WhenToEats are: %v", e.WhenToEat, WhenToEatValues)
-}
+func (e InvalidWhenToEatError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (u WhenToEat) Valid() bool {
-	for _, v := range WhenToEatValues {
-		if v == u {
-			return true
-		}
-	}
-	return false
-}
+func (u WhenToEat) Valid() bool { _ = "STUB: not implemented"; return false }

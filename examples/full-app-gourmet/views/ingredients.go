@@ -5,24 +5,11 @@ import (
 
 	"github.com/go-fuego/fuego"
 	"github.com/go-fuego/fuego/examples/full-app-gourmet/store"
-	"github.com/go-fuego/fuego/examples/full-app-gourmet/templa"
 )
 
 func (rs Resource) showIngredients(c fuego.ContextNoBody) (fuego.Templ, error) {
-	ingredients, _ := rs.IngredientsQueries.GetIngredients(c.Context())
-
-	if c.Header("HX-Request") == "true" && c.Header("HX-Target") == "#page" {
-		return templa.IngredientList(templa.IngredientListProps{
-			Ingredients: ingredients,
-		}), nil
-	}
-
-	headerInfo, _ := rs.MetaQueries.GetHeaderInfo(c.Context())
-
-	return templa.IngredientPage(templa.IngredientPageProps{
-		Ingredients: ingredients,
-		Header:      headerInfo,
-	}), nil
+	_ = "STUB: not implemented"
+	return *new(fuego.Templ), nil
 }
 
 type IngredientRepository interface {

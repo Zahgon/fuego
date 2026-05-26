@@ -3,7 +3,6 @@ package main
 import (
 	"errors"
 	"net/http"
-	"strings"
 
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/cors"
@@ -22,13 +21,11 @@ var (
 	_ fuego.ErrorWithDetail = MyError{}
 )
 
-func (e MyError) Error() string { return e.Err.Error() }
+func (e MyError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (e MyError) StatusCode() int { return http.StatusTeapot }
+func (e MyError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
 
-func (e MyError) DetailMsg() string {
-	return strings.Split(e.Error(), " ")[1]
-}
+func (e MyError) DetailMsg() string { _ = "STUB: not implemented"; return "" }
 
 func main() {
 	s := fuego.NewServer(

@@ -3,9 +3,10 @@ package controller
 import "net/http"
 
 func dummyMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// do something before
-		next.ServeHTTP(w, r)
-		// do something after
-	})
+	_ = "STUB: not implemented"
+	return *new(http.Handler)
 }
+
+// do something before
+
+// do something after

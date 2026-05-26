@@ -2,13 +2,9 @@ package fuego
 
 import (
 	"bufio"
-	"log/slog"
 	"net"
 	"net/http"
-	"strings"
 	"time"
-
-	"github.com/google/uuid"
 )
 
 // By default, all logging is enabled
@@ -42,14 +38,10 @@ type LoggingConfig struct {
 	DisableResponse bool
 }
 
-func (l *LoggingConfig) Disabled() bool {
-	return l.DisableRequest && l.DisableResponse
-}
+func (l *LoggingConfig) Disabled() bool { _ = "STUB: not implemented"; return false }
 
 // defaultRequestIDFunc generates a UUID as the default request ID if none exist in X-Request-ID header
-func defaultRequestIDFunc() string {
-	return uuid.New().String()
-}
+func defaultRequestIDFunc() string { _ = "STUB: not implemented"; return "" }
 
 // responseWriter wraps [http.ResponseWriter] to capture response metadata.
 // Implements [http.ResponseWriter.Write] to ensure proper status code capture for implicit 200 responses
@@ -60,70 +52,31 @@ type responseWriter struct {
 }
 
 func newResponseWriter(w http.ResponseWriter) *responseWriter {
-	return &responseWriter{ResponseWriter: w}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (rw *responseWriter) WriteHeader(code int) {
-	if rw.wroteHeader {
-		return
-	}
+func (rw *responseWriter) WriteHeader(code int) { _ = "STUB: not implemented"; return }
 
-	rw.status = code
-	rw.ResponseWriter.WriteHeader(code)
-	rw.wroteHeader = true
-}
+func (rw *responseWriter) Write(b []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
-func (rw *responseWriter) Write(b []byte) (int, error) {
-	if !rw.wroteHeader {
-		rw.WriteHeader(http.StatusOK)
-	}
-	return rw.ResponseWriter.Write(b)
-}
-
-func (rw *responseWriter) Flush() {
-	flusher, ok := rw.ResponseWriter.(http.Flusher)
-	if !ok {
-		slog.Warn("Flush not implemented, skipping")
-		return
-	}
-	flusher.Flush()
-}
+func (rw *responseWriter) Flush() { _ = "STUB: not implemented"; return }
 
 func (rw *responseWriter) Hijack() (net.Conn, *bufio.ReadWriter, error) {
-	hijacker, ok := rw.ResponseWriter.(http.Hijacker)
-	if !ok {
-		return nil, nil, http.ErrNotSupported
-	}
-	return hijacker.Hijack()
+	_ = "STUB: not implemented"
+	return *new(net.Conn), nil, nil
 }
 
 func (rw *responseWriter) Push(target string, opts *http.PushOptions) error {
-	pusher, ok := rw.ResponseWriter.(http.Pusher)
-	if !ok {
-		return http.ErrNotSupported
-	}
-	return pusher.Push(target, opts)
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func logRequest(requestID string, r *http.Request) {
-	slog.Debug("incoming request",
-		"method", r.Method,
-		"path", r.URL.Path,
-		"request_id", requestID,
-		"remote_addr", r.RemoteAddr,
-		"user_agent", r.UserAgent(),
-	)
-}
+func logRequest(requestID string, r *http.Request) { _ = "STUB: not implemented"; return }
 
 func logResponse(r *http.Request, rw *responseWriter, requestID string, duration time.Duration) {
-	slog.Info("outgoing response",
-		"status_code", rw.status,
-		"method", r.Method,
-		"path", r.URL.Path,
-		"duration_ms", duration.Milliseconds(),
-		"request_id", requestID,
-		"remote_addr", r.RemoteAddr,
-	)
+	_ = "STUB: not implemented"
+	return
 }
 
 type defaultLogger struct {
@@ -131,7 +84,8 @@ type defaultLogger struct {
 }
 
 func newDefaultLogger(s *Server) defaultLogger {
-	return defaultLogger{s: s}
+	_ = "STUB: not implemented"
+	return *new(defaultLogger)
 }
 
 // defaultLogger.middleware is the default middleware that logs incoming requests and outgoing responses.
@@ -141,37 +95,13 @@ func newDefaultLogger(s *Server) defaultLogger {
 //
 // Log levels managed by [WithLogHandler]
 func (l defaultLogger) middleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
-
-		requestID := r.Header.Get("X-Request-ID")
-		if requestID == "" {
-			requestID = l.s.loggingConfig.RequestIDFunc()
-		}
-		w.Header().Set("X-Request-ID", requestID)
-
-		wrapped := newResponseWriter(w)
-
-		if !l.s.loggingConfig.DisableRequest {
-			logRequest(requestID, r)
-		}
-
-		next.ServeHTTP(wrapped, r)
-
-		if !l.s.loggingConfig.DisableResponse {
-			duration := time.Since(start)
-			logResponse(r, wrapped, requestID, duration)
-		}
-	})
+	_ = "STUB: not implemented"
+	return *new(http.Handler)
 }
 
 // stripTrailingSlashMiddleware is a middleware that removes trailing slashes from the request path.
 // Not active by default but can be added to the server using [WithStripTrailingSlash]
 func stripTrailingSlashMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if len(r.URL.Path) > 1 {
-			r.URL.Path = strings.TrimRight(r.URL.Path, "/")
-		}
-		next.ServeHTTP(w, r)
-	})
+	_ = "STUB: not implemented"
+	return *new(http.Handler)
 }

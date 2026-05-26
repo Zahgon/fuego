@@ -41,49 +41,8 @@ type CreateIngredientParams struct {
 }
 
 func (q *Queries) CreateIngredient(ctx context.Context, arg CreateIngredientParams) (Ingredient, error) {
-	row := q.db.QueryRowContext(ctx, createIngredient,
-		arg.ID,
-		arg.Name,
-		arg.Description,
-		arg.AvailableAllYear,
-		arg.AvailableJan,
-		arg.AvailableFeb,
-		arg.AvailableMar,
-		arg.AvailableApr,
-		arg.AvailableMay,
-		arg.AvailableJun,
-		arg.AvailableJul,
-		arg.AvailableAug,
-		arg.AvailableSep,
-		arg.AvailableOct,
-		arg.AvailableNov,
-		arg.AvailableDec,
-		arg.Category,
-		arg.DefaultUnit,
-	)
-	var i Ingredient
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.Name,
-		&i.Description,
-		&i.DefaultUnit,
-		&i.Category,
-		&i.AvailableAllYear,
-		&i.AvailableJan,
-		&i.AvailableFeb,
-		&i.AvailableMar,
-		&i.AvailableApr,
-		&i.AvailableMay,
-		&i.AvailableJun,
-		&i.AvailableJul,
-		&i.AvailableAug,
-		&i.AvailableSep,
-		&i.AvailableOct,
-		&i.AvailableNov,
-		&i.AvailableDec,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Ingredient), nil
 }
 
 const getIngredient = `-- name: GetIngredient :one
@@ -91,30 +50,8 @@ SELECT id, created_at, name, description, default_unit, category, available_all_
 `
 
 func (q *Queries) GetIngredient(ctx context.Context, id string) (Ingredient, error) {
-	row := q.db.QueryRowContext(ctx, getIngredient, id)
-	var i Ingredient
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.Name,
-		&i.Description,
-		&i.DefaultUnit,
-		&i.Category,
-		&i.AvailableAllYear,
-		&i.AvailableJan,
-		&i.AvailableFeb,
-		&i.AvailableMar,
-		&i.AvailableApr,
-		&i.AvailableMay,
-		&i.AvailableJun,
-		&i.AvailableJul,
-		&i.AvailableAug,
-		&i.AvailableSep,
-		&i.AvailableOct,
-		&i.AvailableNov,
-		&i.AvailableDec,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Ingredient), nil
 }
 
 const getIngredients = `-- name: GetIngredients :many
@@ -122,46 +59,8 @@ SELECT id, created_at, name, description, default_unit, category, available_all_
 `
 
 func (q *Queries) GetIngredients(ctx context.Context) ([]Ingredient, error) {
-	rows, err := q.db.QueryContext(ctx, getIngredients)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Ingredient
-	for rows.Next() {
-		var i Ingredient
-		if err := rows.Scan(
-			&i.ID,
-			&i.CreatedAt,
-			&i.Name,
-			&i.Description,
-			&i.DefaultUnit,
-			&i.Category,
-			&i.AvailableAllYear,
-			&i.AvailableJan,
-			&i.AvailableFeb,
-			&i.AvailableMar,
-			&i.AvailableApr,
-			&i.AvailableMay,
-			&i.AvailableJun,
-			&i.AvailableJul,
-			&i.AvailableAug,
-			&i.AvailableSep,
-			&i.AvailableOct,
-			&i.AvailableNov,
-			&i.AvailableDec,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const getIngredientsOfRecipe = `-- name: GetIngredientsOfRecipe :many
@@ -177,48 +76,8 @@ type GetIngredientsOfRecipeRow struct {
 }
 
 func (q *Queries) GetIngredientsOfRecipe(ctx context.Context, recipeID string) ([]GetIngredientsOfRecipeRow, error) {
-	rows, err := q.db.QueryContext(ctx, getIngredientsOfRecipe, recipeID)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []GetIngredientsOfRecipeRow
-	for rows.Next() {
-		var i GetIngredientsOfRecipeRow
-		if err := rows.Scan(
-			&i.Quantity,
-			&i.Unit,
-			&i.Ingredient.ID,
-			&i.Ingredient.CreatedAt,
-			&i.Ingredient.Name,
-			&i.Ingredient.Description,
-			&i.Ingredient.DefaultUnit,
-			&i.Ingredient.Category,
-			&i.Ingredient.AvailableAllYear,
-			&i.Ingredient.AvailableJan,
-			&i.Ingredient.AvailableFeb,
-			&i.Ingredient.AvailableMar,
-			&i.Ingredient.AvailableApr,
-			&i.Ingredient.AvailableMay,
-			&i.Ingredient.AvailableJun,
-			&i.Ingredient.AvailableJul,
-			&i.Ingredient.AvailableAug,
-			&i.Ingredient.AvailableSep,
-			&i.Ingredient.AvailableOct,
-			&i.Ingredient.AvailableNov,
-			&i.Ingredient.AvailableDec,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const searchIngredients = `-- name: SearchIngredients :many
@@ -236,46 +95,8 @@ type SearchIngredientsParams struct {
 }
 
 func (q *Queries) SearchIngredients(ctx context.Context, arg SearchIngredientsParams) ([]Ingredient, error) {
-	rows, err := q.db.QueryContext(ctx, searchIngredients, arg.Search, arg.Limit, arg.Offset)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Ingredient
-	for rows.Next() {
-		var i Ingredient
-		if err := rows.Scan(
-			&i.ID,
-			&i.CreatedAt,
-			&i.Name,
-			&i.Description,
-			&i.DefaultUnit,
-			&i.Category,
-			&i.AvailableAllYear,
-			&i.AvailableJan,
-			&i.AvailableFeb,
-			&i.AvailableMar,
-			&i.AvailableApr,
-			&i.AvailableMay,
-			&i.AvailableJun,
-			&i.AvailableJul,
-			&i.AvailableAug,
-			&i.AvailableSep,
-			&i.AvailableOct,
-			&i.AvailableNov,
-			&i.AvailableDec,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const updateIngredient = `-- name: UpdateIngredient :one
@@ -323,47 +144,6 @@ type UpdateIngredientParams struct {
 }
 
 func (q *Queries) UpdateIngredient(ctx context.Context, arg UpdateIngredientParams) (Ingredient, error) {
-	row := q.db.QueryRowContext(ctx, updateIngredient,
-		arg.Name,
-		arg.Description,
-		arg.Category,
-		arg.DefaultUnit,
-		arg.AvailableAllYear,
-		arg.AvailableJan,
-		arg.AvailableFeb,
-		arg.AvailableMar,
-		arg.AvailableApr,
-		arg.AvailableMay,
-		arg.AvailableJun,
-		arg.AvailableJul,
-		arg.AvailableAug,
-		arg.AvailableSep,
-		arg.AvailableOct,
-		arg.AvailableNov,
-		arg.AvailableDec,
-		arg.ID,
-	)
-	var i Ingredient
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.Name,
-		&i.Description,
-		&i.DefaultUnit,
-		&i.Category,
-		&i.AvailableAllYear,
-		&i.AvailableJan,
-		&i.AvailableFeb,
-		&i.AvailableMar,
-		&i.AvailableApr,
-		&i.AvailableMay,
-		&i.AvailableJun,
-		&i.AvailableJul,
-		&i.AvailableAug,
-		&i.AvailableSep,
-		&i.AvailableOct,
-		&i.AvailableNov,
-		&i.AvailableDec,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Ingredient), nil
 }

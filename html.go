@@ -2,12 +2,9 @@ package fuego
 
 import (
 	"context"
-	"fmt"
 	"html/template"
 	"io"
 	"io/fs"
-	"net/http"
-	"strings"
 )
 
 // CtxRenderer is an interface that can be used to render a response.
@@ -67,58 +64,13 @@ type StdRenderer struct {
 var _ CtxRenderer = StdRenderer{}
 
 func (s StdRenderer) Render(ctx context.Context, w io.Writer) error {
-	if strings.Contains(s.templateToExecute, "/") || strings.Contains(s.templateToExecute, "*") {
-		s.layoutsGlobs = append(s.layoutsGlobs, s.templateToExecute) // To override all blocks defined in the main template
-		cloned := template.Must(s.templates.Clone())
-		tmpl, err := cloned.ParseFS(s.fs, s.layoutsGlobs...)
-		if err != nil {
-			return HTTPError{
-				Err:    err,
-				Status: http.StatusInternalServerError,
-				Title:  "Error parsing template",
-				Detail: fmt.Errorf("error parsing template '%s': %w", s.layoutsGlobs, err).Error(),
-				Errors: []ErrorItem{
-					{
-						Name:   "templates",
-						Reason: "Check that the template exists and have the correct extension. Globs: " + strings.Join(s.layoutsGlobs, ", "),
-					},
-				},
-			}
-		}
-		s.templates = template.Must(tmpl.Clone())
-	}
-
-	// Get only last template name (for example, with partials/nav/main/nav.partial.html, get nav.partial.html)
-	myTemplate := strings.Split(s.templateToExecute, "/")
-	s.templateToExecute = myTemplate[len(myTemplate)-1]
-
-	err := s.templates.ExecuteTemplate(w, s.templateToExecute, s.data)
-	if err != nil {
-		return HTTPError{
-			Err:    err,
-			Status: http.StatusInternalServerError,
-			Title:  "Error rendering template",
-			Detail: fmt.Errorf("error executing template '%s': %w", s.templateToExecute, err).Error(),
-			Errors: []ErrorItem{
-				{
-					Name:   "templates",
-					Reason: "Check that the template exists and have the correct extension. Template: " + s.templateToExecute,
-				},
-			},
-		}
-	}
-
-	return err
-}
-
-// loadTemplates
-func (s *Server) loadTemplates(patterns ...string) error {
-	tmpl, err := template.ParseFS(s.fs, patterns...)
-	if err != nil {
-		return fmt.Errorf("failed to parse templates: %w", err)
-	}
-
-	s.template = tmpl
-
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// To override all blocks defined in the main template
+
+// Get only last template name (for example, with partials/nav/main/nav.partial.html, get nav.partial.html)
+
+// loadTemplates
+func (s *Server) loadTemplates(patterns ...string) error { _ = "STUB: not implemented"; return nil }

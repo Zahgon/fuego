@@ -8,8 +8,6 @@ import (
 	"fmt"
 	"log/slog"
 	"net/http"
-	"reflect"
-	"strings"
 
 	"gopkg.in/yaml.v3"
 )
@@ -37,47 +35,11 @@ type OutTransformer interface {
 }
 
 func transformOut[T any](ctx context.Context, ans T) (T, error) {
-	if reflect.TypeOf(ans).Kind() == reflect.Ptr {
-		// If ans is a nil pointer, we do not want to transform it.
-		if reflect.ValueOf(ans).IsNil() {
-			return ans, nil
-		}
-
-		outTransformer, ok := any(ans).(OutTransformer)
-		if !ok {
-			return ans, nil
-		}
-
-		err := outTransformer.OutTransform(ctx)
-		if err != nil {
-			return ans, err
-		}
-
-		return outTransformer.(T), nil
-	}
-
-	_, ok := any(ans).(OutTransformer)
-	if ok {
-		err := errors.New("OutTransformer must be implemented by a POINTER RECEIVER. Please read the [OutTransformer] documentation")
-		slog.WarnContext(ctx, err.Error())
-		return ans, InternalServerError{
-			Err: err,
-		}
-	}
-
-	outTransformer, ok := any(&ans).(OutTransformer)
-	if !ok {
-		return ans, nil
-	}
-
-	err := outTransformer.OutTransform(ctx)
-	if err != nil {
-		return ans, err
-	}
-	ans = *any(outTransformer).(*T)
-
-	return ans, nil
+	_ = "STUB: not implemented"
+	return *new(T), nil
 }
+
+// If ans is a nil pointer, we do not want to transform it.
 
 type Sender func(http.ResponseWriter, *http.Request, any) error
 
@@ -86,36 +48,13 @@ type Sender func(http.ResponseWriter, *http.Request, any) error
 // If Accept header `*/*` is found Send will Attempt to send
 // HTML, and then JSON.
 func Send(w http.ResponseWriter, r *http.Request, ans any) (err error) {
-	for _, header := range parseAcceptHeader(r.Header) {
-		switch inferAcceptHeader(header, ans) {
-		case "application/xml":
-			err = SendXML(w, r, ans)
-		case "text/html":
-			err = SendHTML(w, r, ans)
-		case "text/plain":
-			err = SendText(w, r, ans)
-		case "application/json":
-			err = SendJSON(w, r, ans)
-		case "application/x-yaml", "text/yaml; charset=utf-8", "application/yaml": // https://www.rfc-editor.org/rfc/rfc9512.html
-			err = SendYAML(w, r, ans)
-		default:
-			// if we don't support the header, try the next one
-			continue
-		}
-
-		if err == nil {
-			return nil
-		}
-	}
-
-	if err != nil {
-		return err
-	}
-
-	return NotAcceptableError{
-		Detail: "no supported Accept header was provided from: " + r.Header.Get("Accept"),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// https://www.rfc-editor.org/rfc/rfc9512.html
+
+// if we don't support the header, try the next one
 
 // SendYAML sends a YAML response.
 // Declared as a variable to be able to override it for clients that need to customize serialization.
@@ -144,14 +83,8 @@ var SendYAML = func(w http.ResponseWriter, r *http.Request, ans any) (err error)
 // SendYAMLError sends a YAML error response.
 // If the error implements ErrorWithStatus, the status code will be set.
 func SendYAMLError(w http.ResponseWriter, r *http.Request, err error) {
-	status := http.StatusInternalServerError
-	var errorStatus ErrorWithStatus
-	if errors.As(err, &errorStatus) {
-		status = errorStatus.StatusCode()
-	}
-
-	w.WriteHeader(status)
-	_ = SendYAML(w, r, err)
+	_ = "STUB: not implemented"
+	return
 }
 
 // SendJSON sends a JSON response.
@@ -201,21 +134,8 @@ var SendError = func(w http.ResponseWriter, r *http.Request, err error) {
 // SendJSONError sends a JSON error response.
 // If the error implements ErrorWithStatus, the status code will be set.
 func SendJSONError(w http.ResponseWriter, r *http.Request, err error) {
-	status := http.StatusInternalServerError
-	var errorStatus ErrorWithStatus
-	if errors.As(err, &errorStatus) {
-		status = errorStatus.StatusCode()
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-
-	var httpError HTTPError
-	if errors.As(err, &httpError) {
-		w.Header().Set("Content-Type", "application/problem+json")
-	}
-
-	w.WriteHeader(status)
-	_ = SendJSON(w, r, err)
+	_ = "STUB: not implemented"
+	return
 }
 
 // SendXML sends a XML response.
@@ -241,18 +161,8 @@ var SendXML = func(w http.ResponseWriter, r *http.Request, ans any) error {
 // SendXMLError sends a XML error response.
 // If the error implements ErrorWithStatus, the status code will be set.
 func SendXMLError(w http.ResponseWriter, r *http.Request, err error) {
-	status := http.StatusInternalServerError
-	var errorStatus ErrorWithStatus
-	if errors.As(err, &errorStatus) {
-		status = errorStatus.StatusCode()
-	}
-
-	w.WriteHeader(status)
-	err = SendXML(w, r, err)
-	if err != nil {
-		slog.ErrorContext(r.Context(), "Cannot serialize returned response to XML", "error", err)
-		_, _ = w.Write([]byte(`{"error":"Cannot serialize returned response to XML"}`))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // SendHTML sends a HTML response.
@@ -295,108 +205,28 @@ var SendHTML = func(w http.ResponseWriter, r *http.Request, ans any) error {
 // SendHTMLError sends a HTML response.
 // If the error implements ErrorWithStatus, the status code will be set.
 func SendHTMLError(w http.ResponseWriter, r *http.Request, err error) {
-	status := http.StatusInternalServerError
-	var errorStatus ErrorWithStatus
-	if errors.As(err, &errorStatus) {
-		status = errorStatus.StatusCode()
-	}
-
-	w.WriteHeader(status)
-	var httpError HTTPError
-	if errors.As(err, &httpError) {
-		httpError.Status = status
-		_ = SendHTML(w, nil, httpError.PublicError())
-		return
-	}
-	_ = SendHTML(w, nil, err.Error())
+	_ = "STUB: not implemented"
+	return
 }
 
 // SendText sends a HTML response.
 // Declared as a variable to be able to override it for clients that need to customize serialization.
 func SendText(w http.ResponseWriter, r *http.Request, ans any) error {
-	var err error
-	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	stringToWrite, ok := ans.(string)
-	if !ok {
-		stringToWritePtr, okPtr := ans.(*string)
-		if okPtr {
-			stringToWrite = *stringToWritePtr
-		} else {
-			stringToWrite = fmt.Sprintf("%v", ans)
-		}
-	}
-	_, err = w.Write([]byte(stringToWrite))
-
-	return err
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SendTextError sends a Text response.
 // If the error implements ErrorWithStatus, the status code will be set.
 func SendTextError(w http.ResponseWriter, r *http.Request, err error) {
-	status := http.StatusInternalServerError
-	var errorStatus ErrorWithStatus
-	if errors.As(err, &errorStatus) {
-		status = errorStatus.StatusCode()
-	}
-
-	w.WriteHeader(status)
-	var httpError HTTPError
-	if errors.As(err, &httpError) {
-		httpError.Status = status
-		_ = SendText(w, r, httpError.PublicError())
-		return
-	}
-	_ = SendText(w, r, err.Error())
+	_ = "STUB: not implemented"
+	return
 }
 
-func InferAcceptHeaderFromType(ans any) string {
-	_, ok := ans.(string)
-	if ok {
-		return "text/plain"
-	}
+func InferAcceptHeaderFromType(ans any) string { _ = "STUB: not implemented"; return "" }
 
-	_, ok = ans.(*string)
-	if ok {
-		return "text/plain"
-	}
+func inferAcceptHeader(accept string, ans any) string { _ = "STUB: not implemented"; return "" }
 
-	_, ok = ans.(HTML)
-	if ok {
-		return "text/html"
-	}
+func parseAcceptHeader(header http.Header) []string { _ = "STUB: not implemented"; return nil }
 
-	_, ok = ans.(CtxRenderer)
-	if ok {
-		return "text/html"
-	}
-
-	_, ok = ans.(Renderer)
-	if ok {
-		return "text/html"
-	}
-
-	return "application/json"
-}
-
-func inferAcceptHeader(accept string, ans any) string {
-	if accept == "" || accept == "*/*" {
-		return InferAcceptHeaderFromType(ans)
-	}
-	return accept
-}
-
-func parseAcceptHeader(header http.Header) []string {
-	accept := header.Get("Accept")
-	if accept == "" {
-		return []string{""}
-	}
-	vals := strings.Split(accept, ",")
-	for i, v := range vals {
-		// ignore quality parameters if they exist
-		index := strings.Index(v, ";")
-		if index > 0 {
-			vals[i] = v[:index]
-		}
-	}
-	return vals
-}
+// ignore quality parameters if they exist

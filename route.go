@@ -2,15 +2,13 @@ package fuego
 
 import (
 	"net/http"
-	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 )
 
 func NewRoute[T, B, P any](method, path string, handler any, e *Engine, options ...RouteOption) Route[T, B, P] {
-	return Route[T, B, P]{
-		BaseRoute: NewBaseRoute(method, path, handler, e, options...),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Route is the main struct for a route in Fuego.
@@ -21,23 +19,8 @@ type Route[ResponseBody any, RequestBody any, Params any] struct {
 }
 
 func NewBaseRoute(method, path string, handler any, e *Engine, options ...RouteOption) BaseRoute {
-	baseRoute := BaseRoute{
-		Method:               method,
-		Path:                 path,
-		Params:               make(map[string]OpenAPIParam),
-		FullName:             FuncName(handler),
-		Operation:            openapi3.NewOperation(),
-		OpenAPI:              e.OpenAPI,
-		RequestContentTypes:  e.requestContentTypes,
-		ResponseContentTypes: e.responseContentTypes,
-		contentTypeSerDes:    make(map[string]SerDes),
-	}
-
-	for _, o := range options {
-		o(&baseRoute)
-	}
-
-	return baseRoute
+	_ = "STUB: not implemented"
+	return *new(BaseRoute)
 }
 
 // BaseRoute is the base struct for all routes in Fuego.
@@ -87,13 +70,6 @@ type BaseRoute struct {
 	contentTypeSerDes map[string]SerDes
 }
 
-func (r *BaseRoute) GenerateDefaultDescription() {
-	if r.overrideDescription {
-		return
-	}
-	r.Operation.Description = DefaultDescription(r.FullName, r.Middlewares, r.MiddlewareConfig) + r.Operation.Description
-}
+func (r *BaseRoute) GenerateDefaultDescription() { _ = "STUB: not implemented"; return }
 
-func (r *BaseRoute) GenerateDefaultOperationID() {
-	r.Operation.OperationID = r.Method + "_" + strings.ReplaceAll(strings.ReplaceAll(r.Path, "{", ":"), "}", "")
-}
+func (r *BaseRoute) GenerateDefaultOperationID() { _ = "STUB: not implemented"; return }

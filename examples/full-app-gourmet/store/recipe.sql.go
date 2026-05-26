@@ -42,39 +42,8 @@ type CreateRecipeParams struct {
 }
 
 func (q *Queries) CreateRecipe(ctx context.Context, arg CreateRecipeParams) (Recipe, error) {
-	row := q.db.QueryRowContext(ctx, createRecipe,
-		arg.ID,
-		arg.Name,
-		arg.Description,
-		arg.Instructions,
-		arg.PrepTime,
-		arg.CookTime,
-		arg.Category,
-		arg.ImageUrl,
-		arg.Published,
-		arg.Servings,
-		arg.WhenToEat,
-	)
-	var i Recipe
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.Name,
-		&i.Description,
-		&i.Instructions,
-		&i.Category,
-		&i.Published,
-		&i.CreatedBy,
-		&i.Calories,
-		&i.Cost,
-		&i.PrepTime,
-		&i.CookTime,
-		&i.Servings,
-		&i.ImageUrl,
-		&i.Disclaimer,
-		&i.WhenToEat,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Recipe), nil
 }
 
 const deleteRecipe = `-- name: DeleteRecipe :exec
@@ -82,8 +51,8 @@ DELETE FROM recipe WHERE id = ?
 `
 
 func (q *Queries) DeleteRecipe(ctx context.Context, id string) error {
-	_, err := q.db.ExecContext(ctx, deleteRecipe, id)
-	return err
+	_ = "STUB: not implemented"
+	return nil
 }
 
 const getRandomRecipes = `-- name: GetRandomRecipes :many
@@ -91,43 +60,8 @@ SELECT id, created_at, name, description, instructions, category, published, cre
 `
 
 func (q *Queries) GetRandomRecipes(ctx context.Context) ([]Recipe, error) {
-	rows, err := q.db.QueryContext(ctx, getRandomRecipes)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Recipe
-	for rows.Next() {
-		var i Recipe
-		if err := rows.Scan(
-			&i.ID,
-			&i.CreatedAt,
-			&i.Name,
-			&i.Description,
-			&i.Instructions,
-			&i.Category,
-			&i.Published,
-			&i.CreatedBy,
-			&i.Calories,
-			&i.Cost,
-			&i.PrepTime,
-			&i.CookTime,
-			&i.Servings,
-			&i.ImageUrl,
-			&i.Disclaimer,
-			&i.WhenToEat,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const getRecipe = `-- name: GetRecipe :one
@@ -135,27 +69,8 @@ SELECT id, created_at, name, description, instructions, category, published, cre
 `
 
 func (q *Queries) GetRecipe(ctx context.Context, id string) (Recipe, error) {
-	row := q.db.QueryRowContext(ctx, getRecipe, id)
-	var i Recipe
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.Name,
-		&i.Description,
-		&i.Instructions,
-		&i.Category,
-		&i.Published,
-		&i.CreatedBy,
-		&i.Calories,
-		&i.Cost,
-		&i.PrepTime,
-		&i.CookTime,
-		&i.Servings,
-		&i.ImageUrl,
-		&i.Disclaimer,
-		&i.WhenToEat,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Recipe), nil
 }
 
 const getRecipes = `-- name: GetRecipes :many
@@ -163,43 +78,8 @@ SELECT id, created_at, name, description, instructions, category, published, cre
 `
 
 func (q *Queries) GetRecipes(ctx context.Context) ([]Recipe, error) {
-	rows, err := q.db.QueryContext(ctx, getRecipes)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Recipe
-	for rows.Next() {
-		var i Recipe
-		if err := rows.Scan(
-			&i.ID,
-			&i.CreatedAt,
-			&i.Name,
-			&i.Description,
-			&i.Instructions,
-			&i.Category,
-			&i.Published,
-			&i.CreatedBy,
-			&i.Calories,
-			&i.Cost,
-			&i.PrepTime,
-			&i.CookTime,
-			&i.Servings,
-			&i.ImageUrl,
-			&i.Disclaimer,
-			&i.WhenToEat,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const searchRecipes = `-- name: SearchRecipes :many
@@ -224,50 +104,8 @@ type SearchRecipesParams struct {
 
 // Search anything that contains the given string
 func (q *Queries) SearchRecipes(ctx context.Context, arg SearchRecipesParams) ([]Recipe, error) {
-	rows, err := q.db.QueryContext(ctx, searchRecipes,
-		arg.Search,
-		arg.Published,
-		arg.MaxCalories,
-		arg.MaxTime,
-		arg.Offset,
-		arg.Limit,
-	)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Recipe
-	for rows.Next() {
-		var i Recipe
-		if err := rows.Scan(
-			&i.ID,
-			&i.CreatedAt,
-			&i.Name,
-			&i.Description,
-			&i.Instructions,
-			&i.Category,
-			&i.Published,
-			&i.CreatedBy,
-			&i.Calories,
-			&i.Cost,
-			&i.PrepTime,
-			&i.CookTime,
-			&i.Servings,
-			&i.ImageUrl,
-			&i.Disclaimer,
-			&i.WhenToEat,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const updateRecipe = `-- name: UpdateRecipe :one
@@ -301,37 +139,6 @@ type UpdateRecipeParams struct {
 }
 
 func (q *Queries) UpdateRecipe(ctx context.Context, arg UpdateRecipeParams) (Recipe, error) {
-	row := q.db.QueryRowContext(ctx, updateRecipe,
-		arg.Name,
-		arg.Description,
-		arg.Instructions,
-		arg.Category,
-		arg.WhenToEat,
-		arg.ImageUrl,
-		arg.CookTime,
-		arg.PrepTime,
-		arg.Servings,
-		arg.Published,
-		arg.ID,
-	)
-	var i Recipe
-	err := row.Scan(
-		&i.ID,
-		&i.CreatedAt,
-		&i.Name,
-		&i.Description,
-		&i.Instructions,
-		&i.Category,
-		&i.Published,
-		&i.CreatedBy,
-		&i.Calories,
-		&i.Cost,
-		&i.PrepTime,
-		&i.CookTime,
-		&i.Servings,
-		&i.ImageUrl,
-		&i.Disclaimer,
-		&i.WhenToEat,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Recipe), nil
 }

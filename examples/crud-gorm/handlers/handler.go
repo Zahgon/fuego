@@ -1,8 +1,6 @@
 package handlers
 
 import (
-	"strconv"
-
 	"github.com/go-fuego/fuego"
 	"github.com/go-fuego/fuego/examples/crud-gorm/models"
 )
@@ -27,86 +25,26 @@ type UserQueryInterface interface {
 }
 
 func (h *UserResources) GetUsers(c fuego.ContextNoBody) ([]models.User, error) {
-	return h.UserQueries.GetUsers()
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (h *UserResources) GetUserByID(c fuego.ContextNoBody) (*models.User, error) {
-	id, err := strconv.Atoi(c.PathParam("id"))
-	if err != nil {
-		return nil, fuego.BadRequestError{
-			Title:  "Invalid ID",
-			Detail: "The provided ID is not a valid integer.",
-			Err:    err,
-		}
-	}
-
-	return h.UserQueries.GetUserByID(uint(id))
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (h *UserResources) UpdateUser(c fuego.ContextWithBody[models.User]) (*models.User, error) {
-	id, err := strconv.Atoi(c.PathParam("id"))
-	if err != nil {
-		return nil, fuego.BadRequestError{
-			Title:  "Invalid ID",
-			Detail: "The provided ID is not a valid integer.",
-			Err:    err,
-		}
-	}
-
-	existingUser, err := h.UserQueries.GetUserByID(uint(id))
-	if err != nil {
-		return nil, err
-	}
-
-	input, err := c.Body()
-	if err != nil {
-		return nil, err
-	}
-
-	existingUser.Name = input.Name
-	existingUser.Email = input.Email
-
-	return h.UserQueries.UpdateUser(existingUser)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (h *UserResources) CreateUser(c fuego.ContextWithBody[UserToCreate]) (*models.User, error) {
-	input, err := c.Body()
-	if err != nil {
-		return nil, err
-	}
-
-	existingUser, err := h.UserQueries.GetUserByEmail(input.Email)
-	if err == nil && existingUser != nil {
-		return nil, fuego.ConflictError{
-			Detail: "A user with the provided email already exists.",
-			Err:    err,
-		}
-	}
-
-	userToCreate := models.User{
-		Name:  input.Name,
-		Email: input.Email,
-	}
-
-	return h.UserQueries.CreateUser(&userToCreate)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (h *UserResources) DeleteUser(c fuego.ContextNoBody) (any, error) {
-	id, err := strconv.Atoi(c.PathParam("id"))
-	if err != nil {
-		return err, fuego.BadRequestError{
-			Title:  "Invalid ID",
-			Detail: "The provided ID is not a valid integer.",
-			Err:    err,
-		}
-	}
-
-	user, err := h.UserQueries.GetUserByID(uint(id))
-	if err != nil {
-		return nil, err
-	}
-
-	err = h.UserQueries.DeleteUser(user.ID)
-
-	return nil, err
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }

@@ -4,63 +4,33 @@ package fuego
 // i.e path/query parameters, cookies, and headers
 type ParamOption = func(param *OpenAPIParam)
 
-func ParamRequired() ParamOption {
-	return func(param *OpenAPIParam) {
-		param.Required = true
-	}
-}
+func ParamRequired() ParamOption { _ = "STUB: not implemented"; return *new(ParamOption) }
 
-func ParamNullable() ParamOption {
-	return func(param *OpenAPIParam) {
-		param.Nullable = true
-	}
-}
+func ParamNullable() ParamOption { _ = "STUB: not implemented"; return *new(ParamOption) }
 
-func ParamString() ParamOption {
-	return func(param *OpenAPIParam) {
-		param.GoType = "string"
-	}
-}
+func ParamString() ParamOption { _ = "STUB: not implemented"; return *new(ParamOption) }
 
-func ParamInteger() ParamOption {
-	return func(param *OpenAPIParam) {
-		param.GoType = "integer"
-	}
-}
+func ParamInteger() ParamOption { _ = "STUB: not implemented"; return *new(ParamOption) }
 
-func ParamBool() ParamOption {
-	return func(param *OpenAPIParam) {
-		param.GoType = "boolean"
-	}
-}
+func ParamBool() ParamOption { _ = "STUB: not implemented"; return *new(ParamOption) }
 
 func ParamDescription(description string) ParamOption {
-	return func(param *OpenAPIParam) {
-		param.Description = description
-	}
+	_ = "STUB: not implemented"
+	return *new(ParamOption)
 }
 
-func ParamDefault(value any) ParamOption {
-	return func(param *OpenAPIParam) {
-		param.Default = value
-	}
-}
+func ParamDefault(value any) ParamOption { _ = "STUB: not implemented"; return *new(ParamOption) }
 
 // ParamExample adds an example to the parameter. As per the OpenAPI 3.0 standard, the example must be given a name.
 func ParamExample(exampleName string, value any) ParamOption {
-	return func(param *OpenAPIParam) {
-		if param.Examples == nil {
-			param.Examples = make(map[string]any)
-		}
-		param.Examples[exampleName] = value
-	}
+	_ = "STUB: not implemented"
+	return *new(ParamOption)
 }
 
 // ParamStatusCodes sets the status codes for which this parameter is required.
 // Only used for response parameters.
 // If empty, it is required for 200 status codes.
 func ParamStatusCodes(codes ...int) ParamOption {
-	return func(param *OpenAPIParam) {
-		param.StatusCodes = codes
-	}
+	_ = "STUB: not implemented"
+	return *new(ParamOption)
 }

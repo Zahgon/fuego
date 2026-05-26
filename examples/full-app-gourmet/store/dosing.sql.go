@@ -23,20 +23,8 @@ type CreateDosingParams struct {
 }
 
 func (q *Queries) CreateDosing(ctx context.Context, arg CreateDosingParams) (Dosing, error) {
-	row := q.db.QueryRowContext(ctx, createDosing,
-		arg.RecipeID,
-		arg.IngredientID,
-		arg.Quantity,
-		arg.Unit,
-	)
-	var i Dosing
-	err := row.Scan(
-		&i.RecipeID,
-		&i.IngredientID,
-		&i.Quantity,
-		&i.Unit,
-	)
-	return i, err
+	_ = "STUB: not implemented"
+	return *new(Dosing), nil
 }
 
 const getDosings = `-- name: GetDosings :many
@@ -44,29 +32,6 @@ SELECT recipe_id, ingredient_id, quantity, unit FROM dosing
 `
 
 func (q *Queries) GetDosings(ctx context.Context) ([]Dosing, error) {
-	rows, err := q.db.QueryContext(ctx, getDosings)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []Dosing
-	for rows.Next() {
-		var i Dosing
-		if err := rows.Scan(
-			&i.RecipeID,
-			&i.IngredientID,
-			&i.Quantity,
-			&i.Unit,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

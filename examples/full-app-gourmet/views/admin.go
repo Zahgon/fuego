@@ -11,5 +11,6 @@ type AdminResource struct {
 }
 
 func (rs Resource) pageAdmin(c fuego.ContextNoBody) (fuego.Templ, error) {
-	return rs.adminRecipes(c)
+	_ = "STUB: not implemented"
+	return *new(fuego.Templ), nil
 }

@@ -2,11 +2,6 @@ package fuego
 
 import (
 	"context"
-	"errors"
-	"log/slog"
-	"net/http"
-	"strconv"
-	"strings"
 )
 
 // ErrorWithStatus is an interface that can be implemented by an error to provide
@@ -52,127 +47,98 @@ type ErrorItem struct {
 
 // PublicError returns a human readable error message.
 // It ignores the underlying error for security and only returns the status code, title and detail.
-func (e HTTPError) PublicError() string {
-	var msgBuilder strings.Builder
+func (e HTTPError) PublicError() string { _ = "STUB: not implemented"; return "" }
 
-	code := e.StatusCode()
-	msgBuilder.WriteString(strconv.Itoa(code))
+func (e HTTPError) Error() string { _ = "STUB: not implemented"; return "" }
 
-	title := e.Title
-	if title == "" {
-		title = http.StatusText(code)
-		if title == "" {
-			title = "HTTP Error"
-		}
-	}
-	msgBuilder.WriteString(" ")
-	msgBuilder.WriteString(title)
+func (e HTTPError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
 
-	if e.Detail != "" {
-		msgBuilder.WriteString(" (")
-		msgBuilder.WriteString(e.Detail)
-		msgBuilder.WriteString(")")
-	}
+func (e HTTPError) DetailMsg() string { _ = "STUB: not implemented"; return "" }
 
-	return msgBuilder.String()
+func (e HTTPError) ErrorTitle() string { _ = "STUB: not implemented"; return "" }
+
+func (e HTTPError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// BadRequestError is an error used to return a 400 status code.
+	return nil
 }
 
-func (e HTTPError) Error() string {
-	msg := e.PublicError()
-
-	if e.Err != nil {
-		msg = msg + ": " + e.Err.Error()
-	}
-
-	return msg
-}
-
-func (e HTTPError) StatusCode() int {
-	if e.Status == 0 {
-		return http.StatusInternalServerError
-	}
-	return e.Status
-}
-
-func (e HTTPError) DetailMsg() string {
-	return e.Detail
-}
-
-func (e HTTPError) ErrorTitle() string { return e.Title }
-
-func (e HTTPError) Unwrap() error { return e.Err }
-
-// BadRequestError is an error used to return a 400 status code.
 type BadRequestError HTTPError
 
 var _ ErrorWithStatus = BadRequestError{}
 
-func (e BadRequestError) Error() string {
-	e.Status = http.StatusBadRequest
-	return HTTPError(e).Error()
+func (e BadRequestError) Error() string { _ = "STUB: not implemented"; return "" }
+
+func (e BadRequestError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
+
+func (e BadRequestError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// NotFoundError is an error used to return a 404 status code.
+	return nil
 }
 
-func (e BadRequestError) StatusCode() int { return http.StatusBadRequest }
-
-func (e BadRequestError) Unwrap() error { return HTTPError(e) }
-
-// NotFoundError is an error used to return a 404 status code.
 type NotFoundError HTTPError
 
 var _ ErrorWithStatus = NotFoundError{}
 
-func (e NotFoundError) Error() string {
-	e.Status = http.StatusNotFound
-	return HTTPError(e).Error()
+func (e NotFoundError) Error() string { _ = "STUB: not implemented"; return "" }
+
+func (e NotFoundError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
+
+func (e NotFoundError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// UnauthorizedError is an error used to return a 401 status code.
+	return nil
 }
 
-func (e NotFoundError) StatusCode() int { return http.StatusNotFound }
-
-func (e NotFoundError) Unwrap() error { return HTTPError(e) }
-
-// UnauthorizedError is an error used to return a 401 status code.
 type UnauthorizedError HTTPError
 
 var _ ErrorWithStatus = UnauthorizedError{}
 
-func (e UnauthorizedError) Error() string {
-	e.Status = http.StatusUnauthorized
-	return HTTPError(e).Error()
+func (e UnauthorizedError) Error() string { _ = "STUB: not implemented"; return "" }
+
+func (e UnauthorizedError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
+
+func (e UnauthorizedError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// ForbiddenError is an error used to return a 403 status code.
+	return nil
 }
 
-func (e UnauthorizedError) StatusCode() int { return http.StatusUnauthorized }
-
-func (e UnauthorizedError) Unwrap() error { return HTTPError(e) }
-
-// ForbiddenError is an error used to return a 403 status code.
 type ForbiddenError HTTPError
 
 var _ ErrorWithStatus = ForbiddenError{}
 
-func (e ForbiddenError) Error() string {
-	e.Status = http.StatusForbidden
-	return HTTPError(e).Error()
+func (e ForbiddenError) Error() string { _ = "STUB: not implemented"; return "" }
+
+func (e ForbiddenError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
+
+func (e ForbiddenError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// ConflictError is an error used to return a 409 status code.
+	return nil
 }
 
-func (e ForbiddenError) StatusCode() int { return http.StatusForbidden }
-
-func (e ForbiddenError) Unwrap() error { return HTTPError(e) }
-
-// ConflictError is an error used to return a 409 status code.
 type ConflictError HTTPError
 
 var _ ErrorWithStatus = ConflictError{}
 
-func (e ConflictError) Error() string {
-	e.Status = http.StatusConflict
-	return HTTPError(e).Error()
+func (e ConflictError) Error() string { _ = "STUB: not implemented"; return "" }
+
+func (e ConflictError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
+
+func (e ConflictError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// InternalServerError is an error used to return a 500 status code.
+	return nil
 }
 
-func (e ConflictError) StatusCode() int { return http.StatusConflict }
-
-func (e ConflictError) Unwrap() error { return HTTPError(e) }
-
-// InternalServerError is an error used to return a 500 status code.
 type InternalServerError = HTTPError
 
 // NotAcceptableError is an error used to return a 406 status code.
@@ -180,33 +146,23 @@ type NotAcceptableError HTTPError
 
 var _ ErrorWithStatus = NotAcceptableError{}
 
-func (e NotAcceptableError) Error() string {
-	e.Status = http.StatusNotAcceptable
-	return HTTPError(e).Error()
+func (e NotAcceptableError) Error() string { _ = "STUB: not implemented"; return "" }
+
+func (e NotAcceptableError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
+
+func (e NotAcceptableError) Unwrap() error {
+	_ = "STUB: not implemented"
+
+	// ErrorHandler is the default error handler used by the framework.
+	// If the error is an [HTTPError] that error is returned.
+	// If the error adheres to the [ErrorWithStatus] interface
+	// the error is transformed to a [HTTPError] using [HandleHTTPError].
+	// If the error is not an [HTTPError] nor does it adhere to an
+	// interface the error is returned as is.
+	return nil
 }
 
-func (e NotAcceptableError) StatusCode() int { return http.StatusNotAcceptable }
-
-func (e NotAcceptableError) Unwrap() error { return HTTPError(e) }
-
-// ErrorHandler is the default error handler used by the framework.
-// If the error is an [HTTPError] that error is returned.
-// If the error adheres to the [ErrorWithStatus] interface
-// the error is transformed to a [HTTPError] using [HandleHTTPError].
-// If the error is not an [HTTPError] nor does it adhere to an
-// interface the error is returned as is.
-func ErrorHandler(ctx context.Context, err error) error {
-	var errorStatus ErrorWithStatus
-	switch {
-	case errors.As(err, &HTTPError{}),
-		errors.As(err, &errorStatus):
-		return HandleHTTPError(ctx, err)
-	}
-
-	slog.ErrorContext(ctx, "Error in controller", "error", err.Error())
-
-	return err
-}
+func ErrorHandler(ctx context.Context, err error) error { _ = "STUB: not implemented"; return nil }
 
 // HandleHTTPError is the core logic
 // of handling fuego [HTTPError]'s. This
@@ -224,50 +180,12 @@ func ErrorHandler(ctx context.Context, err error) error {
 //			fuego.WithErrorHandler(HandleHTTPError),
 //		),
 //	)
-func HandleHTTPError(ctx context.Context, err error) error {
-	errResponse := HTTPError{
-		Err: err,
-	}
+func HandleHTTPError(ctx context.Context, err error) error { _ = "STUB: not implemented"; return nil }
 
-	if v := castHTTPError(err); v != nil {
-		errResponse = *v
-	}
+// Check status code
 
-	// Check status code
-	var errWithStatus ErrorWithStatus
-	if errors.As(err, &errWithStatus) {
-		errResponse.Status = errWithStatus.StatusCode()
-	}
+// Check for detail
 
-	// Check for detail
-	var errWithDetail ErrorWithDetail
-	if errors.As(err, &errWithDetail) {
-		errResponse.Detail = errWithDetail.DetailMsg()
-	}
+// Check for title
 
-	// Check for title
-	var errWithTitle ErrorWithTitle
-	if errors.As(err, &errWithTitle) {
-		errResponse.Title = errWithTitle.ErrorTitle()
-	}
-
-	if errResponse.Title == "" {
-		errResponse.Title = http.StatusText(errResponse.Status)
-	}
-
-	slog.ErrorContext(ctx, "Error "+errResponse.Title, "status", errResponse.StatusCode(), "detail", errResponse.DetailMsg(), "error", errResponse.Err)
-
-	return errResponse
-}
-
-func castHTTPError(err error) *HTTPError {
-	var errorInfo *HTTPError
-	if errors.As(err, &errorInfo) {
-		return errorInfo
-	}
-	var errorInfoValue HTTPError
-	if errors.As(err, &errorInfoValue) {
-		return &errorInfoValue
-	}
-	return nil
-}
+func castHTTPError(err error) *HTTPError { _ = "STUB: not implemented"; return nil }

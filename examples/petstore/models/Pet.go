@@ -2,7 +2,6 @@ package models
 
 import (
 	"context"
-	"errors"
 	"time"
 
 	"github.com/go-fuego/fuego"
@@ -60,6 +59,4 @@ type Treat struct {
 
 var _ fuego.InTransformer = &Pets{}
 
-func (*Pets) InTransform(context.Context) error {
-	return errors.New("pets must only be used as output")
-}
+func (*Pets) InTransform(context.Context) error { _ = "STUB: not implemented"; return nil }

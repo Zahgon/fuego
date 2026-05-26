@@ -2,18 +2,11 @@ package fuego
 
 import (
 	"context"
-	"database/sql"
-	"encoding/json"
-	"encoding/xml"
-	"errors"
-	"fmt"
 	"io"
-	"log/slog"
 	"net/http"
 	"reflect"
 
 	"github.com/gorilla/schema"
-	"gopkg.in/yaml.v3"
 )
 
 // InTransformer is an interface for entities that can be transformed.
@@ -32,7 +25,8 @@ var ReadOptions = readOptions{
 // Can be used independently of Fuego framework.
 // Customizable by modifying ReadOptions.
 func ReadJSON[B any](ctx context.Context, input io.Reader) (B, error) {
-	return readJSON[B](ctx, input, ReadOptions)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // readJSON reads the request body as JSON.
@@ -40,51 +34,41 @@ func ReadJSON[B any](ctx context.Context, input io.Reader) (B, error) {
 // or as a method of Context.
 // It will also read strings.
 func readJSON[B any](ctx context.Context, input io.Reader, options readOptions) (B, error) {
+	_ = "STUB: not implemented"
 	// Deserialize the request body.
-	dec := json.NewDecoder(input)
-	if options.DisallowUnknownFields {
-		dec.DisallowUnknownFields()
-	}
-
-	return read[B](ctx, dec)
+	return *new(B), nil
 }
 
 // ReadXML reads the request body as XML.
 // Can be used independently of Fuego framework.
 // Customizable by modifying ReadOptions.
 func ReadXML[B any](ctx context.Context, input io.Reader) (B, error) {
-	return readXML[B](ctx, input, ReadOptions)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // readXML reads the request body as XML.
 // Can be used independently of framework using readXML,
 // or as a method of Context.
 func readXML[B any](ctx context.Context, input io.Reader, options readOptions) (B, error) {
-	dec := xml.NewDecoder(input)
-	if options.DisallowUnknownFields {
-		dec.Strict = true
-	}
-
-	return read[B](ctx, dec)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // ReadYAML reads the request body as YAML.
 // Can be used independently of Fuego framework.
 // Customizable by modifying ReadOptions.
 func ReadYAML[B any](ctx context.Context, input io.Reader) (B, error) {
-	return readYAML[B](ctx, input, ReadOptions)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // readYAML reads the request body as YAML.
 // Can be used independently of framework using ReadYAML,
 // or as a method of Context.
 func readYAML[B any](ctx context.Context, input io.Reader, options readOptions) (B, error) {
-	dec := yaml.NewDecoder(input)
-	if options.DisallowUnknownFields {
-		dec.KnownFields(true)
-	}
-
-	return read[B](ctx, dec)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 type decoder interface {
@@ -92,134 +76,57 @@ type decoder interface {
 }
 
 func read[B any](ctx context.Context, dec decoder) (B, error) {
-	var body B
-
-	err := dec.Decode(&body)
-	if err != nil && !errors.Is(err, io.EOF) {
-		return body, BadRequestError{
-			Title:  "Decoding Failed",
-			Err:    err,
-			Detail: "cannot decode request body: " + err.Error(),
-		}
-	}
-	slog.DebugContext(ctx, "Decoded body", "body", body)
-
-	return TransformAndValidate(ctx, body)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // ReadString reads the request body as string.
 // Can be used independently of Fuego framework.
 // Customizable by modifying ReadOptions.
 func ReadString[B ~string](ctx context.Context, input io.Reader) (B, error) {
-	return readString[B](ctx, input, ReadOptions)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 func readString[B ~string](ctx context.Context, input io.Reader, _ readOptions) (B, error) {
+	_ = "STUB: not implemented"
 	// Read the request body.
-	readBody, err := io.ReadAll(input)
-	if err != nil {
-		return "", BadRequestError{
-			Err:    err,
-			Detail: "cannot read request body: " + err.Error(),
-		}
-	}
-
-	body := B(readBody)
-	slog.DebugContext(ctx, "Read body", "body", body)
-
-	return transform(ctx, body)
+	return *new(B), nil
 }
 
 func convertSQLNullString(value string) reflect.Value {
-	v := sql.NullString{}
-	if err := v.Scan(value); err != nil {
-		return reflect.Value{}
-	}
-
-	return reflect.ValueOf(v)
+	_ = "STUB: not implemented"
+	return *new(reflect.Value)
 }
 
 func convertSQLNullBool(value string) reflect.Value {
-	v := sql.NullBool{}
-	if err := v.Scan(value); err != nil {
-		return reflect.Value{}
-	}
-	return reflect.ValueOf(v)
+	_ = "STUB: not implemented"
+	return *new(reflect.Value)
 }
 
-func newDecoder() *schema.Decoder {
-	decoder := schema.NewDecoder()
-	decoder.RegisterConverter(sql.NullString{}, convertSQLNullString)
-	decoder.RegisterConverter(sql.NullBool{}, convertSQLNullBool)
-	return decoder
-}
+func newDecoder() *schema.Decoder { _ = "STUB: not implemented"; return nil }
 
 // ReadURLEncoded reads the request body as HTML Form.
 func ReadURLEncoded[B any](r *http.Request) (B, error) {
-	return readURLEncoded[B](r, ReadOptions)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // readURLEncoded reads the request body as HTML Form.
 // Can be used independently of framework using [ReadURLEncoded],
 // or as a method of Context.
 func readURLEncoded[B any](r *http.Request, options readOptions) (B, error) {
-	var body B
-
-	err := r.ParseForm()
-	if err != nil {
-		return body, fmt.Errorf("cannot parse form: %w", err)
-	}
-
-	decoder := newDecoder()
-	decoder.IgnoreUnknownKeys(!options.DisallowUnknownFields)
-
-	err = decoder.Decode(&body, r.PostForm)
-	if err != nil {
-		return body, BadRequestError{
-			Detail: "cannot decode x-www-form-urlencoded request body: " + err.Error(),
-			Err:    err,
-			Errors: []ErrorItem{
-				{Name: "form", Reason: "check that the form is valid, and that the content-type is correct"},
-			},
-		}
-	}
-	slog.DebugContext(r.Context(), "Decoded body", "body", body)
-
-	return TransformAndValidate(r.Context(), body)
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 // transforms the input if possible.
 func transform[B any](ctx context.Context, body B) (B, error) {
-	if inTransformerBody, ok := any(&body).(InTransformer); ok {
-		err := inTransformerBody.InTransform(ctx)
-		if err != nil {
-			return body, BadRequestError{
-				Title:  "Transformation Failed",
-				Err:    err,
-				Detail: "cannot transform request body: " + err.Error(),
-				Errors: []ErrorItem{
-					{Name: "transformation", Reason: "transformation failed"},
-				},
-			}
-		}
-		body = *any(inTransformerBody).(*B)
-
-		slog.DebugContext(ctx, "InTransformed body", "body", body)
-	}
-
-	return body, nil
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }
 
 func TransformAndValidate[B any](ctx context.Context, body B) (B, error) {
-	body, err := transform(ctx, body)
-	if err != nil {
-		return body, err
-	}
-
-	err = validate(body)
-	if err != nil {
-		return body, err
-	}
-
-	return body, nil
+	_ = "STUB: not implemented"
+	return *new(B), nil
 }

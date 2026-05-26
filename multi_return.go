@@ -26,36 +26,29 @@ var (
 )
 
 func (m DataOrTemplate[T]) MarshalJSON() ([]byte, error) {
-	return json.Marshal(m.Data)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m DataOrTemplate[T]) MarshalXML(e *xml.Encoder, _ xml.StartElement) error {
-	return e.Encode(m.Data)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (m DataOrTemplate[T]) MarshalYAML() (any, error) {
-	return m.Data, nil
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }
 
-func (m DataOrTemplate[T]) String() string {
-	return fmt.Sprintf("%v", m.Data)
-}
+func (m DataOrTemplate[T]) String() string { _ = "STUB: not implemented"; return "" }
 
 func (m DataOrTemplate[T]) Render(c context.Context, w io.Writer) error {
-	switch renderer := m.Template.(type) {
-	case CtxRenderer:
-		return renderer.Render(c, w)
-	case Renderer:
-		return renderer.Render(w)
-	default:
-		panic("template must be either CtxRenderer or Renderer")
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // DataOrHTML is a helper function to create a [DataOrTemplate] return item without specifying the type.
 func DataOrHTML[T any](data T, template any) *DataOrTemplate[T] {
-	return &DataOrTemplate[T]{
-		Data:     data,
-		Template: template,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

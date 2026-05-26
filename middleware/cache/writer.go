@@ -14,16 +14,11 @@ type MultiHTTPWriter struct {
 
 var _ http.ResponseWriter = &MultiHTTPWriter{}
 
-func (m *MultiHTTPWriter) Write(p []byte) (int, error) {
-	multiWriter := io.MultiWriter(m.ResponseWriter, m.cacheWriter)
-	return multiWriter.Write(p)
-}
+func (m *MultiHTTPWriter) Write(p []byte) (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 func (m *MultiHTTPWriter) Unwrap() http.ResponseWriter {
-	return m.ResponseWriter
+	_ = "STUB: not implemented"
+	return *new(http.ResponseWriter)
 }
 
-func (m *MultiHTTPWriter) WriteHeader(statusCode int) {
-	m.status = statusCode
-	m.ResponseWriter.WriteHeader(statusCode)
-}
+func (m *MultiHTTPWriter) WriteHeader(statusCode int) { _ = "STUB: not implemented"; return }

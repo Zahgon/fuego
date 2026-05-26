@@ -1,7 +1,6 @@
 package fuego
 
 import (
-	"strconv"
 	"time"
 )
 
@@ -14,10 +13,4 @@ type Timing struct {
 }
 
 // String returns a string representation of a Timing, as defined in https://www.w3.org/TR/server-timing/#the-server-timing-header-field
-func (t Timing) String() string {
-	s := t.Name + ";dur=" + strconv.Itoa(int(t.Dur.Milliseconds()))
-	if t.Desc != "" {
-		s += ";desc=\"" + t.Desc + "\""
-	}
-	return s
-}
+func (t Timing) String() string { _ = "STUB: not implemented"; return "" }

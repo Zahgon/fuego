@@ -2,16 +2,11 @@ package fuego
 
 import (
 	"context"
-	"fmt"
 	"html/template"
-	"io"
 	"io/fs"
 	"net/http"
 	"net/url"
 	"reflect"
-	"strconv"
-	"strings"
-	"time"
 
 	"github.com/go-fuego/fuego/internal"
 )
@@ -133,20 +128,8 @@ type Context[B, P any] interface {
 
 // NewNetHTTPContext returns a new context. It is used internally by Fuego. You probably want to use Ctx[B] instead.
 func NewNetHTTPContext[B, P any](route BaseRoute, w http.ResponseWriter, r *http.Request, options readOptions) *netHttpContext[B, P] {
-	c := &netHttpContext[B, P]{
-		CommonContext: internal.CommonContext[B]{
-			CommonCtx:         r.Context(),
-			UrlValues:         r.URL.Query(),
-			OpenAPIParams:     route.Params,
-			DefaultStatusCode: route.DefaultStatusCode,
-		},
-		Req:         r,
-		Res:         w,
-		readOptions: options,
-		route:       route,
-	}
-
-	return c
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // netHttpContext is the same as fuego.ContextNoBody, but
@@ -187,9 +170,7 @@ var (
 
 // SetStatus sets the status code of the response.
 // Alias to http.ResponseWriter.WriteHeader.
-func (c netHttpContext[B, P]) SetStatus(code int) {
-	c.Res.WriteHeader(code)
-}
+func (c netHttpContext[B, P]) SetStatus(code int) { _ = "STUB: not implemented"; return }
 
 // readOptions are options for reading the request body.
 type readOptions struct {
@@ -199,40 +180,30 @@ type readOptions struct {
 }
 
 func (c netHttpContext[B, P]) Redirect(code int, location string) (any, error) {
-	http.Redirect(c.Res, c.Req, location, code)
-	return nil, nil
+	_ = "STUB: not implemented"
+	return *new(any), nil
 }
 
 // Header returns the value of the given header.
-func (c netHttpContext[B, P]) Header(key string) string {
-	return c.Request().Header.Get(key)
-}
+func (c netHttpContext[B, P]) Header(key string) string { _ = "STUB: not implemented"; return "" }
 
 // HasHeader checks if the request has the given header
-func (c netHttpContext[B, P]) HasHeader(key string) bool {
-	return c.Header(key) != ""
-}
+func (c netHttpContext[B, P]) HasHeader(key string) bool { _ = "STUB: not implemented"; return false }
 
 // SetHeader sets the value of the given header
-func (c netHttpContext[B, P]) SetHeader(key, value string) {
-	c.Response().Header().Set(key, value)
-}
+func (c netHttpContext[B, P]) SetHeader(key, value string) { _ = "STUB: not implemented"; return }
 
 // Cookie get request cookie
 func (c netHttpContext[B, P]) Cookie(name string) (*http.Cookie, error) {
-	return c.Request().Cookie(name)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // HasCookie checks if the request has the given cookie
-func (c netHttpContext[B, P]) HasCookie(name string) bool {
-	_, err := c.Cookie(name)
-	return err == nil
-}
+func (c netHttpContext[B, P]) HasCookie(name string) bool { _ = "STUB: not implemented"; return false }
 
 // SetCookie response cookie
-func (c netHttpContext[B, P]) SetCookie(cookie http.Cookie) {
-	http.SetCookie(c.Response(), &cookie)
-}
+func (c netHttpContext[B, P]) SetCookie(cookie http.Cookie) { _ = "STUB: not implemented"; return }
 
 // Render renders the given templates with the given data.
 // It returns just an empty string, because the response is written directly to the http.ResponseWriter.
@@ -243,33 +214,22 @@ func (c netHttpContext[B, P]) SetCookie(cookie http.Cookie) {
 // the need to parse the templates on each request but also preventing
 // to dynamically use new templates.
 func (c netHttpContext[B, P]) Render(templateToExecute string, data any, layoutsGlobs ...string) (CtxRenderer, error) {
-	return &StdRenderer{
-		templateToExecute: templateToExecute,
-		templates:         c.templates,
-		layoutsGlobs:      layoutsGlobs,
-		fs:                c.fs,
-		data:              data,
-	}, nil
+	_ = "STUB: not implemented"
+	return *new(CtxRenderer), nil
 }
 
 // PathParam returns the path parameters of the request.
-func (c netHttpContext[B, P]) PathParam(name string) string {
-	return c.Req.PathValue(name)
-}
+func (c netHttpContext[B, P]) PathParam(name string) string { _ = "STUB: not implemented"; return "" }
 
 type PathParamNotFoundError struct {
 	ParamName string
 }
 
-func (e PathParamNotFoundError) Error() string {
-	return fmt.Sprintf("path param %s not found", e.ParamName)
-}
+func (e PathParamNotFoundError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (e PathParamNotFoundError) StatusCode() int { return http.StatusUnprocessableEntity }
+func (e PathParamNotFoundError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
 
-func (e PathParamNotFoundError) DetailMsg() string {
-	return e.Error()
-}
+func (e PathParamNotFoundError) DetailMsg() string { _ = "STUB: not implemented"; return "" }
 
 type PathParamInvalidTypeError struct {
 	Err          error
@@ -278,323 +238,107 @@ type PathParamInvalidTypeError struct {
 	ExpectedType string
 }
 
-func (e PathParamInvalidTypeError) Error() string {
-	return fmt.Sprintf("%s: %s", e.DetailMsg(), e.Err)
-}
+func (e PathParamInvalidTypeError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (e PathParamInvalidTypeError) StatusCode() int { return http.StatusUnprocessableEntity }
+func (e PathParamInvalidTypeError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
 
-func (e PathParamInvalidTypeError) DetailMsg() string {
-	return fmt.Sprintf("path param %s=%s is not of type %s", e.ParamName, e.ParamValue, e.ExpectedType)
-}
+func (e PathParamInvalidTypeError) DetailMsg() string { _ = "STUB: not implemented"; return "" }
 
 type ContextWithPathParam interface {
 	PathParam(name string) string
 }
 
 func PathParamIntErr(c ContextWithPathParam, name string) (int, error) {
-	param := c.PathParam(name)
-	if param == "" {
-		return 0, PathParamNotFoundError{ParamName: name}
-	}
-
-	i, err := strconv.Atoi(param)
-	if err != nil {
-		return 0, PathParamInvalidTypeError{
-			ParamName:    name,
-			ParamValue:   param,
-			ExpectedType: "int",
-			Err:          err,
-		}
-	}
-
-	return i, nil
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 func (c netHttpContext[B, P]) PathParamIntErr(name string) (int, error) {
-	return PathParamIntErr(c, name)
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 // PathParamInt returns the path parameter with the given name as an int.
 // If the query parameter does not exist, or if it is not an int, it returns 0.
-func (c netHttpContext[B, P]) PathParamInt(name string) int {
-	param, _ := PathParamIntErr(c, name)
-	return param
-}
+func (c netHttpContext[B, P]) PathParamInt(name string) int { _ = "STUB: not implemented"; return 0 }
 
-func (c netHttpContext[B, P]) MainLang() string {
-	return strings.Split(c.MainLocale(), "-")[0]
-}
+func (c netHttpContext[B, P]) MainLang() string { _ = "STUB: not implemented"; return "" }
 
-func (c netHttpContext[B, P]) MainLocale() string {
-	return strings.Split(c.Req.Header.Get("Accept-Language"), ",")[0]
-}
+func (c netHttpContext[B, P]) MainLocale() string { _ = "STUB: not implemented"; return "" }
 
 // Request returns the HTTP request.
 func (c netHttpContext[B, P]) Request() *http.Request {
-	return c.Req
+	_ = "STUB: not implemented"
+
+	// Response returns the HTTP response writer.
+	return nil
 }
 
-// Response returns the HTTP response writer.
 func (c netHttpContext[B, P]) Response() http.ResponseWriter {
-	return c.Res
+	_ = "STUB: not implemented"
+
+	// MustBody works like Body, but panics if there is an error.
+	return *new(http.ResponseWriter)
 }
 
-// MustBody works like Body, but panics if there is an error.
-func (c *netHttpContext[B, P]) MustBody() B {
-	b, err := c.Body()
-	if err != nil {
-		panic(err)
-	}
-	return b
-}
+func (c *netHttpContext[B, P]) MustBody() B { _ = "STUB: not implemented"; return *new(B) }
 
 // Body returns the body of the request.
 // If (*B) implements [InTransformer], it will be transformed after deserialization.
 // It caches the result, so it can be called multiple times.
 // The reason the body is cached is that it is impossible to read an HTTP request body multiple times, not because of performance.
 // For decoding, it uses the Content-Type header. If it is not set, defaults to application/json.
-func (c *netHttpContext[B, P]) Body() (B, error) {
-	if c.body != nil {
-		return *c.body, nil
-	}
+func (c *netHttpContext[B, P]) Body() (B, error) { _ = "STUB: not implemented"; return *new(B), nil }
 
-	body, err := body(*c)
-	c.body = &body
-	return body, err
-}
-
-func bitSize(kind reflect.Kind) int {
-	switch kind {
-	case reflect.Uint8, reflect.Int8:
-		return 8
-	case reflect.Uint16, reflect.Int16:
-		return 16
-	case reflect.Uint32, reflect.Int32, reflect.Float32:
-		return 32
-	case reflect.Uint, reflect.Int:
-		return strconv.IntSize
-	}
-	return 64
-}
+func bitSize(kind reflect.Kind) int { _ = "STUB: not implemented"; return 0 }
 
 // setParamValue sets a value to a reflect.Value based on its kind
 func setParamValue(value reflect.Value, paramValue string, kind reflect.Kind) error {
-	switch kind {
-	case reflect.String:
-		value.SetString(paramValue)
-	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
-		intValue, err := strconv.ParseInt(paramValue, 10, bitSize(kind))
-		if err != nil {
-			return fmt.Errorf("cannot convert %s to %s: %w", paramValue, kind, err)
-		}
-		value.SetInt(intValue)
-	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-		uintValue, err := strconv.ParseUint(paramValue, 10, bitSize(kind))
-		if err != nil {
-			return fmt.Errorf("cannot convert %s to %s: %w", paramValue, kind, err)
-		}
-		value.SetUint(uintValue)
-	case reflect.Float32, reflect.Float64:
-		floatValue, err := strconv.ParseFloat(paramValue, bitSize(kind))
-		if err != nil {
-			return fmt.Errorf("cannot convert %s to %s: %w", paramValue, kind, err)
-		}
-		value.SetFloat(floatValue)
-	case reflect.Bool:
-		boolValue, err := strconv.ParseBool(paramValue)
-		if err != nil {
-			return fmt.Errorf("cannot convert %s to bool: %w", paramValue, err)
-		}
-		value.SetBool(boolValue)
-	default:
-		return fmt.Errorf("unsupported type %s", kind)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (c *netHttpContext[B, P]) Params() (P, error) {
-	p := new(P)
+func (c *netHttpContext[B, P]) Params() (P, error) { _ = "STUB: not implemented"; return *new(P), nil }
 
-	paramsType := reflect.TypeFor[P]()
-	if paramsType.Kind() != reflect.Struct {
-		return *p, fmt.Errorf("params must be a struct, got %T", *p)
-	}
-	paramsValue := reflect.ValueOf(p).Elem()
+// Process query parameters
 
-	for i := range paramsType.NumField() {
-		field := paramsType.Field(i)
-		fieldValue := paramsValue.Field(i)
+// Handle slice/array types
 
-		// Process query parameters
-		if tag := field.Tag.Get("query"); tag != "" {
-			// Handle slice/array types
-			switch field.Type.Kind() {
-			case reflect.Slice, reflect.Array:
-				paramValues := c.QueryParamArr(tag)
-				if len(paramValues) == 0 {
-					// Check for default value in OpenAPI params
-					if defaultVal := c.OpenAPIParams[tag].Default; defaultVal != nil {
-						// Default for arrays is stored as []any
-						if defaultArray, ok := defaultVal.([]any); ok && len(defaultArray) > 0 {
-							paramValues = make([]string, len(defaultArray))
-							for i, v := range defaultArray {
-								paramValues[i] = fmt.Sprintf("%v", v)
-							}
-						}
-					}
-					if len(paramValues) == 0 {
-						continue
-					}
-				}
+// Check for default value in OpenAPI params
 
-				sliceType := field.Type.Elem()
-				slice := reflect.MakeSlice(field.Type, len(paramValues), len(paramValues))
+// Default for arrays is stored as []any
 
-				for j, paramValue := range paramValues {
-					trimmed := strings.TrimSpace(paramValue)
-					if err := setParamValue(slice.Index(j), trimmed, sliceType.Kind()); err != nil {
-						return *p, err
-					}
-				}
-				fieldValue.Set(slice)
-			default:
-				// Handle single value
-				paramValue := c.QueryParam(tag)
-				if paramValue == "" {
-					// Check for default value in OpenAPI params
-					if defaultVal := c.OpenAPIParams[tag].Default; defaultVal != nil {
-						// Convert default value to string for setParamValue
-						paramValue = fmt.Sprintf("%v", defaultVal)
-					}
-				}
-				if paramValue != "" {
-					err := setParamValue(fieldValue, paramValue, field.Type.Kind())
-					if err != nil {
-						return *p, err
-					}
-				}
-			}
-		} else if tag := field.Tag.Get("header"); tag != "" {
-			// Process header parameters
-			paramValue := c.Header(tag)
-			if paramValue == "" {
-				if defaultVal := c.OpenAPIParams[tag].Default; defaultVal != nil {
-					paramValue = fmt.Sprintf("%v", defaultVal)
-				}
-			}
-			if paramValue != "" {
-				err := setParamValue(fieldValue, paramValue, field.Type.Kind())
-				if err != nil {
-					return *p, err
-				}
-			}
-		}
-	}
+// Handle single value
 
-	return *p, nil
-}
+// Check for default value in OpenAPI params
 
-func (c *netHttpContext[B, P]) MustParams() P {
-	params, err := c.Params()
-	if err != nil {
-		panic(err)
-	}
-	return params
-}
+// Convert default value to string for setParamValue
+
+// Process header parameters
+
+func (c *netHttpContext[B, P]) MustParams() P { _ = "STUB: not implemented"; return *new(P) }
 
 // Serialize serializes the given data to the response. It uses the Content-Type header to determine the serialization format.
 func (c netHttpContext[B, P]) Serialize(data any) error {
+	_ = "STUB: not implemented"
 	// facilitate user-defined content type serialization
-	for _, contentType := range parseAcceptHeader(c.Req.Header) {
-		serdes, ok := c.route.contentTypeSerDes[contentType]
-		if !ok {
-			continue
-		}
-
-		bytes, err := serdes.Serialize(data)
-		if err != nil {
-			return err
-		}
-		c.Res.Header().Set("Content-Type", contentType)
-		_, err = c.Res.Write(bytes)
-		return err
-	}
-
-	if c.serializer == nil {
-		return Send(c.Res, c.Req, data)
-	}
-	return c.serializer(c.Res, c.Req, data)
+	return nil
 }
 
 // SerializeError serializes the given error to the response. It uses the Content-Type header to determine the serialization format.
-func (c netHttpContext[B, P]) SerializeError(err error) {
-	if c.errorSerializer == nil {
-		SendError(c.Res, c.Req, err)
-		return
-	}
-	c.errorSerializer(c.Res, c.Req, err)
-}
+func (c netHttpContext[B, P]) SerializeError(err error) { _ = "STUB: not implemented"; return }
 
 // SetDefaultStatusCode sets the default status code of the response.
-func (c netHttpContext[B, P]) SetDefaultStatusCode() {
-	if c.DefaultStatusCode != 0 {
-		c.SetStatus(c.DefaultStatusCode)
-	}
-}
+func (c netHttpContext[B, P]) SetDefaultStatusCode() { _ = "STUB: not implemented"; return }
 
 func body[B, P any](c netHttpContext[B, P]) (B, error) {
+	_ = "STUB: not implemented"
 	// Limit the size of the request body.
-	if c.readOptions.MaxBodySize != 0 {
-		c.Req.Body = http.MaxBytesReader(nil, c.Req.Body, c.readOptions.MaxBodySize)
-	}
-
-	timeDeserialize := time.Now()
-
-	var body B
-	var err error
-	contentType := c.Req.Header.Get("Content-Type")
-
-	// facilitate user-defined content type deserialization
-	if serdes, ok := c.route.contentTypeSerDes[contentType]; ok {
-		bodyDeserialized, err := serdes.Deserialize(c.Req.Context(), c.Req.Body)
-		if err != nil {
-			return body, err
-		}
-		body, ok := bodyDeserialized.(B)
-		if !ok {
-			err = fmt.Errorf("serdes %#v returned %T; expected %T", serdes, bodyDeserialized, body)
-		}
-		return body, err
-	}
-
-	switch contentType {
-	case "text/plain":
-		s, errReadingString := readString[string](c.Req.Context(), c.Req.Body, c.readOptions)
-		body = any(s).(B)
-		err = errReadingString
-	case "application/x-www-form-urlencoded", "multipart/form-data":
-		body, err = readURLEncoded[B](c.Req, c.readOptions)
-	case "application/xml":
-		body, err = readXML[B](c.Req.Context(), c.Req.Body, c.readOptions)
-	case "application/x-yaml", "text/yaml; charset=utf-8", "application/yaml": // https://www.rfc-editor.org/rfc/rfc9512.html
-		body, err = readYAML[B](c.Req.Context(), c.Req.Body, c.readOptions)
-	case "application/octet-stream":
-		// Read c.Req Body to bytes
-		bytes, err := io.ReadAll(c.Req.Body)
-		if err != nil {
-			return body, err
-		}
-		respBytes, ok := any(bytes).(B)
-		if !ok {
-			return body, fmt.Errorf("could not convert bytes to %T. To read binary data from the request, use []byte as the body type", body)
-		}
-		body = respBytes
-	default:
-		body, err = readJSON[B](c.Req.Context(), c.Req.Body, c.readOptions)
-	}
-
-	c.Res.Header().Add("Server-Timing", Timing{"deserialize", "controller > deserialize", time.Since(timeDeserialize)}.String())
-
-	return body, err
+	return *new(B), nil
 }
+
+// facilitate user-defined content type deserialization
+
+// https://www.rfc-editor.org/rfc/rfc9512.html
+
+// Read c.Req Body to bytes

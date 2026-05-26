@@ -1,13 +1,8 @@
 package fuego
 
 import (
-	"fmt"
-	"maps"
 	"net/http"
 	"reflect"
-	"slices"
-	"strconv"
-	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
 )
@@ -21,20 +16,16 @@ import (
 //		OptionQueryInt("page", "Page number", ParamDefault(1)),
 //	)
 func GroupOptions(options ...RouteOption) RouteOption {
-	return func(r *BaseRoute) {
-		for _, option := range options {
-			option(r)
-		}
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 type RouteOption = func(*BaseRoute)
 
 // OptionMiddleware adds one or more route-scoped middleware.
 func OptionMiddleware(middleware ...func(http.Handler) http.Handler) RouteOption {
-	return func(r *BaseRoute) {
-		r.Middlewares = append(r.Middlewares, middleware...)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionQuery declares a query parameter for the route.
@@ -45,10 +36,8 @@ func OptionMiddleware(middleware ...func(http.Handler) http.Handler) RouteOption
 //
 // The list of options is in the param package.
 func OptionQuery(name, description string, options ...ParamOption) RouteOption {
-	options = append(options, ParamDescription(description), paramType(QueryParamType), ParamString())
-	return func(r *BaseRoute) {
-		OptionParam(name, options...)(r)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionQueryInt declares an integer query parameter for the route.
@@ -60,10 +49,8 @@ func OptionQuery(name, description string, options ...ParamOption) RouteOption {
 //
 // The list of options is in the param package.
 func OptionQueryInt(name, description string, options ...ParamOption) RouteOption {
-	options = append(options, ParamDescription(description), paramType(QueryParamType), ParamInteger())
-	return func(r *BaseRoute) {
-		OptionParam(name, options...)(r)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionQueryBool declares a boolean query parameter for the route.
@@ -75,10 +62,8 @@ func OptionQueryInt(name, description string, options ...ParamOption) RouteOptio
 //
 // The list of options is in the param package.
 func OptionQueryBool(name, description string, options ...ParamOption) RouteOption {
-	options = append(options, ParamDescription(description), paramType(QueryParamType), ParamBool())
-	return func(r *BaseRoute) {
-		OptionParam(name, options...)(r)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionQueryArray declares a query parameter for the route with an array type.
@@ -89,45 +74,17 @@ func OptionQueryBool(name, description string, options ...ParamOption) RouteOpti
 //
 // The list of options is in the param package.
 func OptionQueryArray(name, description string, elemKind reflect.Kind, options ...ParamOption) RouteOption {
-	return func(r *BaseRoute) {
-		param, openapiParam := buildParam(name, append(options, ParamDescription(description), paramType(QueryParamType))...)
-
-		// Preserve the default value from the original schema before replacement
-		var preservedDefault any
-		if openapiParam.Schema != nil && openapiParam.Schema.Value != nil {
-			preservedDefault = openapiParam.Schema.Value.Default
-		}
-
-		// Create an array schema
-		arraySchema := openapi3.NewSchema()
-		arraySchema.Type = &openapi3.Types{openapi3.TypeArray}
-
-		// Set the items type based on the element kind
-		itemsSchema := openapi3.NewSchema()
-		switch elemKind {
-		case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64,
-			reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
-			itemsSchema.Type = &openapi3.Types{openapi3.TypeInteger}
-		case reflect.Float32, reflect.Float64:
-			itemsSchema.Type = &openapi3.Types{openapi3.TypeNumber}
-		case reflect.Bool:
-			itemsSchema.Type = &openapi3.Types{openapi3.TypeBoolean}
-		default:
-			itemsSchema.Type = &openapi3.Types{openapi3.TypeString}
-		}
-
-		arraySchema.Items = &openapi3.SchemaRef{Value: itemsSchema}
-		// Restore the preserved default value
-		arraySchema.Default = preservedDefault
-		openapiParam.Schema = &openapi3.SchemaRef{Value: arraySchema}
-
-		r.Operation.AddParameter(openapiParam)
-		if r.Params == nil {
-			r.Params = make(map[string]OpenAPIParam)
-		}
-		r.Params[name] = param
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
+
+// Preserve the default value from the original schema before replacement
+
+// Create an array schema
+
+// Set the items type based on the element kind
+
+// Restore the preserved default value
 
 // OptionHeader declares a header parameter for the route.
 // This will be added to the OpenAPI spec.
@@ -137,10 +94,8 @@ func OptionQueryArray(name, description string, elemKind reflect.Kind, options .
 //
 // The list of options is in the param package.
 func OptionHeader(name, description string, options ...ParamOption) RouteOption {
-	options = append(options, ParamDescription(description), paramType(HeaderParamType))
-	return func(r *BaseRoute) {
-		OptionParam(name, options...)(r)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionCookie declares a cookie parameter for the route.
@@ -151,10 +106,8 @@ func OptionHeader(name, description string, options ...ParamOption) RouteOption 
 //
 // The list of options is in the param package.
 func OptionCookie(name, description string, options ...ParamOption) RouteOption {
-	options = append(options, ParamDescription(description), paramType(CookieParamType))
-	return func(r *BaseRoute) {
-		OptionParam(name, options...)(r)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionPath declares a path parameter for the route.
@@ -166,49 +119,19 @@ func OptionCookie(name, description string, options ...ParamOption) RouteOption 
 //
 // The list of options is in the param package.
 func OptionPath(name, description string, options ...ParamOption) RouteOption {
-	options = append(options, ParamDescription(description), paramType(PathParamType), ParamRequired())
-	return func(r *BaseRoute) {
-		OptionParam(name, options...)(r)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
-func paramType(paramType ParamType) func(*OpenAPIParam) {
-	return func(param *OpenAPIParam) {
-		param.Type = paramType
-	}
-}
+func paramType(paramType ParamType) func(*OpenAPIParam) { _ = "STUB: not implemented"; return nil }
 
 func panicsIfNotCorrectType(openapiParam *openapi3.Parameter, exampleValue any) any {
-	if exampleValue == nil {
-		return nil
-	}
-
-	// Check if the value is a slice (array default) - skip type validation
-	// Arrays will be validated later when the schema is properly set
-	if reflect.TypeOf(exampleValue).Kind() == reflect.Slice {
-		return exampleValue
-	}
-
-	if openapiParam.Schema.Value.Type.Is("integer") {
-		_, ok := exampleValue.(int)
-		if !ok {
-			panic(fmt.Sprintf("example value must be an integer, got %T", exampleValue))
-		}
-	}
-	if openapiParam.Schema.Value.Type.Is("boolean") {
-		_, ok := exampleValue.(bool)
-		if !ok {
-			panic(fmt.Sprintf("example value must be a boolean, got %T", exampleValue))
-		}
-	}
-	if openapiParam.Schema.Value.Type.Is("string") {
-		_, ok := exampleValue.(string)
-		if !ok {
-			panic(fmt.Sprintf("example value must be a string, got %T", exampleValue))
-		}
-	}
-	return exampleValue
+	_ = "STUB: not implemented"
+	return *new(any)
 }
+
+// Check if the value is a slice (array default) - skip type validation
+// Arrays will be validated later when the schema is properly set
 
 // OptionResponseHeader declares a response header for the route.
 // This will be added to the OpenAPI spec, under the given default status code response.
@@ -219,170 +142,65 @@ func panicsIfNotCorrectType(openapiParam *openapi3.Parameter, exampleValue any) 
 //
 // The list of options is in the param package.
 func OptionResponseHeader(name, description string, options ...ParamOption) RouteOption {
-	apiParam, openapiParam := buildParam(name, options...)
-
-	openapiParam.Name = ""
-	openapiParam.In = ""
-
-	if len(apiParam.StatusCodes) == 0 {
-		apiParam.StatusCodes = []int{200}
-	}
-
-	return func(r *BaseRoute) {
-		for _, code := range apiParam.StatusCodes {
-			codeString := strconv.Itoa(code)
-			responseForCurrentCode := r.Operation.Responses.Value(codeString)
-			if responseForCurrentCode == nil {
-				response := openapi3.NewResponse().WithDescription("OK")
-				r.Operation.AddResponse(code, response)
-				responseForCurrentCode = r.Operation.Responses.Value(codeString)
-			}
-
-			responseForCurrentCodeHeaders := responseForCurrentCode.Value.Headers
-			if responseForCurrentCodeHeaders == nil {
-				responseForCurrentCode.Value.Headers = make(map[string]*openapi3.HeaderRef)
-			}
-
-			responseForCurrentCode.Value.Headers[name] = &openapi3.HeaderRef{
-				Value: &openapi3.Header{
-					Parameter: *openapiParam,
-				},
-			}
-		}
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 func buildParam(name string, options ...ParamOption) (OpenAPIParam, *openapi3.Parameter) {
-	param := OpenAPIParam{
-		Name: name,
-	}
-	// Applies options to OpenAPIParam
-	for _, option := range options {
-		option(&param)
-	}
-
-	// Applies [OpenAPIParam] to [openapi3.Parameter]
-	// Why not use openapi3.NewHeaderParameter(name) directly?
-	// Because we might change the openapi3 library in the future,
-	// and we want to keep the flexibility to change the implementation without changing the API.
-	openapiParam := &openapi3.Parameter{
-		Name:        name,
-		In:          string(param.Type),
-		Description: param.Description,
-		Schema:      openapi3.NewStringSchema().NewRef(),
-	}
-	if param.GoType != "" {
-		openapiParam.Schema.Value.Type = &openapi3.Types{param.GoType}
-	}
-	openapiParam.Schema.Value.Nullable = param.Nullable
-	openapiParam.Schema.Value.Default = panicsIfNotCorrectType(openapiParam, param.Default)
-
-	if param.Required {
-		openapiParam.Required = param.Required
-	}
-	for name, exampleValue := range param.Examples {
-		if openapiParam.Examples == nil {
-			openapiParam.Examples = make(openapi3.Examples)
-		}
-		exampleOpenAPI := openapi3.NewExample(name)
-		exampleOpenAPI.Value = panicsIfNotCorrectType(openapiParam, exampleValue)
-		openapiParam.Examples[name] = &openapi3.ExampleRef{Value: exampleOpenAPI}
-	}
-
-	return param, openapiParam
+	_ = "STUB: not implemented"
+	return *new(OpenAPIParam), nil
 }
+
+// Applies options to OpenAPIParam
+
+// Applies [OpenAPIParam] to [openapi3.Parameter]
+// Why not use openapi3.NewHeaderParameter(name) directly?
+// Because we might change the openapi3 library in the future,
+// and we want to keep the flexibility to change the implementation without changing the API.
 
 // OptionParam registers a parameter for the route. Prefer using the [OptionQuery], [OptionQueryInt], [OptionHeader], [OptionCookie] shortcuts.
 func OptionParam(name string, options ...ParamOption) RouteOption {
-	param, openapiParam := buildParam(name, options...)
-
-	return func(r *BaseRoute) {
-		r.Operation.AddParameter(openapiParam)
-		if r.Params == nil {
-			r.Params = make(map[string]OpenAPIParam)
-		}
-		r.Params[name] = param
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionTags adds one or more tags to the route.
-func OptionTags(tags ...string) RouteOption {
-	return func(r *BaseRoute) {
-		for _, tag := range tags {
-			if slices.Contains(r.Operation.Tags, tag) {
-				return
-			}
-			r.Operation.Tags = append(r.Operation.Tags, tag)
-		}
-	}
-}
+func OptionTags(tags ...string) RouteOption { _ = "STUB: not implemented"; return *new(RouteOption) }
 
 // OptionTagInfo adds a tag with name and description to the route and registers it in the global OpenAPI tags.
 // This ensures the tag appears in the OpenAPI spec with its description.
 func OptionTagInfo(name, description string) RouteOption {
-	return func(r *BaseRoute) {
-		if !slices.Contains(r.Operation.Tags, name) {
-			r.Operation.Tags = append(r.Operation.Tags, name)
-		}
-
-		if r.OpenAPI.Description().Tags == nil {
-			r.OpenAPI.Description().Tags = openapi3.Tags{}
-		}
-
-		existingTag := r.OpenAPI.Description().Tags.Get(name)
-		if existingTag != nil {
-			if existingTag.Description == "" {
-				existingTag.Description = description
-			}
-			return
-		}
-
-		r.OpenAPI.Description().Tags = append(r.OpenAPI.Description().Tags, &openapi3.Tag{
-			Name:        name,
-			Description: description,
-		})
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionSummary adds a summary to the route.
-func OptionSummary(summary string) RouteOption {
-	return func(r *BaseRoute) {
-		r.Operation.Summary = summary
-	}
-}
+func OptionSummary(summary string) RouteOption { _ = "STUB: not implemented"; return *new(RouteOption) }
 
 // OptionDescription overrides the default description set by Fuego.
 // By default, the description is set by Fuego with some info,
 // like the controller function name and the package name.
 func OptionDescription(description string) RouteOption {
-	return func(r *BaseRoute) {
-		r.Operation.Description = description
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionOverrideDescription overrides the default description set by Fuego.
 // By default, the description is set by Fuego with some info,
 // like the controller function name and the package name.
 func OptionOverrideDescription(description string) RouteOption {
-	return func(r *BaseRoute) {
-		r.overrideDescription = true
-		r.Operation.Description = description
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionOperationID adds an operation ID to the route.
 func OptionOperationID(operationID string) RouteOption {
-	return func(r *BaseRoute) {
-		r.Operation.OperationID = operationID
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionDeprecated marks the route as deprecated.
-func OptionDeprecated() RouteOption {
-	return func(r *BaseRoute) {
-		r.Operation.Deprecated = true
-	}
-}
+func OptionDeprecated() RouteOption { _ = "STUB: not implemented"; return *new(RouteOption) }
 
 // OptionAddError adds an error to the route.
 // It replaces any existing error previously set with the same code.
@@ -390,28 +208,8 @@ func OptionDeprecated() RouteOption {
 //
 // Deprecated: Use [OptionAddResponse] instead
 func OptionAddError(code int, description string, errorType ...any) RouteOption {
-	var responseSchema SchemaTag
-	return func(r *BaseRoute) {
-		if len(errorType) > 1 {
-			panic("errorType should not be more than one")
-		}
-
-		if len(errorType) > 0 {
-			responseSchema = SchemaTagFromType(r.OpenAPI, errorType[0])
-		} else {
-			responseSchema = SchemaTagFromType(r.OpenAPI, HTTPError{})
-		}
-		content := openapi3.NewContentWithSchemaRef(&responseSchema.SchemaRef, []string{"application/json"})
-
-		response := openapi3.NewResponse().
-			WithDescription(description).
-			WithContent(content)
-
-		if r.Operation.Responses == nil {
-			r.Operation.Responses = openapi3.NewResponses()
-		}
-		r.Operation.Responses.Set(strconv.Itoa(code), &openapi3.ResponseRef{Value: response})
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // Response represents a fuego.Response that can be used
@@ -428,16 +226,8 @@ type Response struct {
 // Required: Response.Type must be set
 // Optional: Response.ContentTypes will default to `application/json` and `application/xml` if not set
 func OptionAddResponse(code int, description string, response Response) RouteOption {
-	return func(r *BaseRoute) {
-		if r.Operation.Responses == nil {
-			r.Operation.Responses = openapi3.NewResponses()
-		}
-		r.Operation.Responses.Set(
-			strconv.Itoa(code), &openapi3.ResponseRef{
-				Value: r.OpenAPI.buildOpenapi3Response(description, response),
-			},
-		)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // RequestBody represents a fuego.RequestBody that can be used
@@ -456,70 +246,43 @@ type RequestBody struct {
 // Required: RequestBody.Type must be set
 // Optional: RequestBody.ContentTypes will default to `application/json` and `application/xml` if not set
 func OptionRequestBody(requestBody RequestBody) RouteOption {
-	return func(r *BaseRoute) {
-		if r.Operation.RequestBody == nil {
-			r.Operation.RequestBody = &openapi3.RequestBodyRef{
-				Value: r.OpenAPI.buildOpenapi3RequestBody(requestBody),
-			}
-			return
-		}
-		content := r.OpenAPI.buildContent(requestBody.Type, requestBody.ContentTypes...)
-		maps.Copy(r.Operation.RequestBody.Value.Content, content)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionDefaultResponse adds a default response to a route
 // Required: Response.Type must be set
 // Optional: Response.ContentTypes will default to `application/json` and `application/xml` if not set
 func OptionDefaultResponse(description string, response Response) RouteOption {
-	return func(r *BaseRoute) {
-		if r.Operation.Responses == nil {
-			r.Operation.Responses = openapi3.NewResponses()
-		}
-		r.Operation.Responses.Set(
-			"default", &openapi3.ResponseRef{
-				Value: r.OpenAPI.buildOpenapi3Response(description, response),
-			},
-		)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionRequestContentType sets the accepted content types for the route.
 // By default, the accepted content types is */*.
 // This will override any options set at the server level.
 func OptionRequestContentType(consumes ...string) RouteOption {
-	return func(r *BaseRoute) {
-		r.RequestContentTypes = consumes
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionHide hides the route from the OpenAPI spec.
-func OptionHide() RouteOption {
-	return func(r *BaseRoute) {
-		r.Hidden = true
-	}
-}
+func OptionHide() RouteOption { _ = "STUB: not implemented"; return *new(RouteOption) }
 
 // OptionShow shows the route from the OpenAPI spec.
-func OptionShow() RouteOption {
-	return func(r *BaseRoute) {
-		r.Hidden = false
-	}
-}
+func OptionShow() RouteOption { _ = "STUB: not implemented"; return *new(RouteOption) }
 
 // OptionDefaultStatusCode sets the default status code for the route.
 func OptionDefaultStatusCode(defaultStatusCode int) RouteOption {
-	return func(r *BaseRoute) {
-		r.DefaultStatusCode = defaultStatusCode
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
 
 // OptionWithContentTypeSerDes sets a custom serializer and deserializer for a content type.
 // This option is currently only applicable to the [fuego.Server]. Other adaptors are not affected by this option.
 func OptionWithContentTypeSerDes(contentType string, serdes SerDes) func(*BaseRoute) {
-	return func(r *BaseRoute) {
-		r.contentTypeSerDes[contentType] = serdes
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // OptionSecurity configures security requirements to the route.
@@ -553,35 +316,14 @@ func OptionWithContentTypeSerDes(contentType string, serdes SerDes) func(*BaseRo
 //	  openapi3.SecurityRequirement{"apiKey": []}  // OR alternative with API key
 //	})
 func OptionSecurity(securityRequirements ...openapi3.SecurityRequirement) RouteOption {
-	return func(r *BaseRoute) {
-		if r.OpenAPI.Description().Components == nil {
-			panic("zero security schemes have been registered with the server")
-		}
-
-		// Validate the security scheme exists in components
-		for _, req := range securityRequirements {
-			for schemeName := range req {
-				if _, exists := r.OpenAPI.Description().Components.SecuritySchemes[schemeName]; !exists {
-					panic(fmt.Sprintf("security scheme '%s' not defined in components", schemeName))
-				}
-			}
-		}
-
-		if r.Operation.Security == nil {
-			r.Operation.Security = &openapi3.SecurityRequirements{}
-		}
-
-		// Append all provided security requirements
-		*r.Operation.Security = append(*r.Operation.Security, securityRequirements...)
-	}
+	_ = "STUB: not implemented"
+	return *new(RouteOption)
 }
+
+// Validate the security scheme exists in components
+
+// Append all provided security requirements
 
 // OptionStripTrailingSlash ensure that the route declaration
 // will have its ending trailing slash stripped.
-func OptionStripTrailingSlash() RouteOption {
-	return func(r *BaseRoute) {
-		if len(r.Path) > 1 {
-			r.Path = strings.TrimRight(r.Path, "/")
-		}
-	}
-}
+func OptionStripTrailingSlash() RouteOption { _ = "STUB: not implemented"; return *new(RouteOption) }

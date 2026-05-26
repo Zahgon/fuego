@@ -1,7 +1,5 @@
 package types
 
-import "fmt"
-
 type Category string
 
 const (
@@ -43,15 +41,6 @@ type InvalidCategoryError struct {
 	Category Category
 }
 
-func (e InvalidCategoryError) Error() string {
-	return fmt.Sprintf("invalid category %s. Valid categories are: %v", e.Category, CategoryValues)
-}
+func (e InvalidCategoryError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (c Category) Valid() bool {
-	for _, v := range CategoryValues {
-		if v == c {
-			return true
-		}
-	}
-	return false
-}
+func (c Category) Valid() bool { _ = "STUB: not implemented"; return false }

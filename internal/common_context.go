@@ -5,13 +5,7 @@ package internal
 
 import (
 	"context"
-	"fmt"
-	"log/slog"
-	"maps"
-	"net/http"
 	"net/url"
-	"slices"
-	"strconv"
 	"time"
 )
 
@@ -53,43 +47,42 @@ type ParamType string // Query, Header, Cookie
 
 // GetOpenAPIParams returns the OpenAPI parameters declared in the OpenAPI spec.
 func (c CommonContext[B]) GetOpenAPIParams() map[string]OpenAPIParam {
-	return c.OpenAPIParams
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (c CommonContext[B]) Context() context.Context {
-	return c.CommonCtx
+	_ = "STUB: not implemented"
+	return *
+
+	// Deadline implements the context interface via [net/http.Request.Context]
+	new(context.Context)
 }
 
-// Deadline implements the context interface via [net/http.Request.Context]
 func (c CommonContext[B]) Deadline() (deadline time.Time, ok bool) {
-	return c.Context().Deadline()
+	_ = "STUB: not implemented"
+	return *new(time.Time), false
 }
 
 // Done implements the context interface via [net/http.Request.Context]
-func (c CommonContext[B]) Done() <-chan struct{} {
-	return c.Context().Done()
-}
+func (c CommonContext[B]) Done() <-chan struct{} { _ = "STUB: not implemented"; return nil }
 
 // Err implements the context interface via [net/http.Request.Context]
-func (c CommonContext[B]) Err() error {
-	return c.Context().Err()
-}
+func (c CommonContext[B]) Err() error { _ = "STUB: not implemented"; return nil }
 
 // Value implements the context interface via [net/http.Request.Context]
-func (c CommonContext[B]) Value(key any) any {
-	return c.Context().Value(key)
-}
+func (c CommonContext[B]) Value(key any) any { _ = "STUB: not implemented"; return *new(any) }
 
 // QueryParams returns the query parameters of the request. It is a shortcut for c.Req.URL.Query().
 func (c CommonContext[B]) QueryParams() url.Values {
-	return c.UrlValues
+	_ = "STUB: not implemented"
+	return *
+
+	// HasQueryParam returns true if the query parameter with the given name exists.
+	new(url.Values)
 }
 
-// HasQueryParam returns true if the query parameter with the given name exists.
-func (c CommonContext[B]) HasQueryParam(name string) bool {
-	_, ok := c.UrlValues[name]
-	return ok
-}
+func (c CommonContext[B]) HasQueryParam(name string) bool { _ = "STUB: not implemented"; return false }
 
 // QueryParam returns the query parameter with the given name.
 // If it does not exist, it returns an empty string, unless there is a default value declared in the OpenAPI spec.
@@ -99,56 +92,22 @@ func (c CommonContext[B]) HasQueryParam(name string) bool {
 //	fuego.Get(s, "/test", myController,
 //	  option.Query("name", "Name", param.Default("hey"))
 //	)
-func (c CommonContext[B]) QueryParam(name string) string {
-	_, ok := c.OpenAPIParams[name]
-	if !ok {
-		slog.WarnContext(c.CommonCtx, "query parameter not expected in OpenAPI spec", "param", name, "expected_one_of", slices.Collect(maps.Keys(c.OpenAPIParams)))
-	}
-
-	if !c.UrlValues.Has(name) {
-		defaultValue, _ := c.OpenAPIParams[name].Default.(string)
-		return defaultValue
-	}
-	return c.UrlValues.Get(name)
-}
+func (c CommonContext[B]) QueryParam(name string) string { _ = "STUB: not implemented"; return "" }
 
 func (c CommonContext[B]) QueryParamIntErr(name string) (int, error) {
-	param := c.QueryParam(name)
-	if param == "" {
-		defaultValue, ok := c.OpenAPIParams[name].Default.(int)
-		if ok {
-			return defaultValue, nil
-		}
-
-		return 0, QueryParamNotFoundError{ParamName: name}
-	}
-
-	i, err := strconv.Atoi(param)
-	if err != nil {
-		return 0, QueryParamInvalidTypeError{
-			ParamName:    name,
-			ParamValue:   param,
-			ExpectedType: "int",
-			Err:          err,
-		}
-	}
-
-	return i, nil
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
 type QueryParamNotFoundError struct {
 	ParamName string
 }
 
-func (e QueryParamNotFoundError) Error() string {
-	return fmt.Sprintf("param %s not found", e.ParamName)
-}
+func (e QueryParamNotFoundError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (e QueryParamNotFoundError) StatusCode() int { return http.StatusUnprocessableEntity }
+func (e QueryParamNotFoundError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
 
-func (e QueryParamNotFoundError) DetailMsg() string {
-	return e.Error()
-}
+func (e QueryParamNotFoundError) DetailMsg() string { _ = "STUB: not implemented"; return "" }
 
 type QueryParamInvalidTypeError struct {
 	Err          error
@@ -157,23 +116,16 @@ type QueryParamInvalidTypeError struct {
 	ExpectedType string
 }
 
-func (e QueryParamInvalidTypeError) Error() string {
-	return fmt.Sprintf("%s: %s", e.DetailMsg(), e.Err)
-}
+func (e QueryParamInvalidTypeError) Error() string { _ = "STUB: not implemented"; return "" }
 
-func (e QueryParamInvalidTypeError) StatusCode() int { return http.StatusUnprocessableEntity }
+func (e QueryParamInvalidTypeError) StatusCode() int { _ = "STUB: not implemented"; return 0 }
 
-func (e QueryParamInvalidTypeError) DetailMsg() string {
-	return fmt.Sprintf("query param %s=%s is not of type %s", e.ParamName, e.ParamValue, e.ExpectedType)
-}
+func (e QueryParamInvalidTypeError) DetailMsg() string { _ = "STUB: not implemented"; return "" }
 
 // QueryParamArr returns an slice of string from the given query parameter.
 func (c CommonContext[B]) QueryParamArr(name string) []string {
-	_, ok := c.OpenAPIParams[name]
-	if !ok {
-		slog.WarnContext(c.CommonCtx, "query parameter not expected in OpenAPI spec", "param", name)
-	}
-	return c.UrlValues[name]
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // QueryParamInt returns the query parameter with the given name as an int.
@@ -186,10 +138,7 @@ func (c CommonContext[B]) QueryParamArr(name string) []string {
 //
 // and the query parameter does not exist, it will return 1.
 // If the query parameter does not exist and there is no default value, or if it is not an int, it returns 0.
-func (c CommonContext[B]) QueryParamInt(name string) int {
-	param, _ := c.QueryParamIntErr(name)
-	return param
-}
+func (c CommonContext[B]) QueryParamInt(name string) int { _ = "STUB: not implemented"; return 0 }
 
 // QueryParamBoolErr returns the query parameter with the given name as a bool.
 // If the query parameter does not exist or is not a bool, it returns the default value declared in the OpenAPI spec.
@@ -202,26 +151,8 @@ func (c CommonContext[B]) QueryParamInt(name string) int {
 // and the query parameter does not exist in the HTTP request, it will return true.
 // Accepted values are defined as [strconv.ParseBool]
 func (c CommonContext[B]) QueryParamBoolErr(name string) (bool, error) {
-	param := c.QueryParam(name)
-	if param == "" {
-		defaultValue, ok := c.OpenAPIParams[name].Default.(bool)
-		if ok {
-			return defaultValue, nil
-		}
-
-		return false, QueryParamNotFoundError{ParamName: name}
-	}
-
-	b, err := strconv.ParseBool(param)
-	if err != nil {
-		return false, QueryParamInvalidTypeError{
-			ParamName:    name,
-			ParamValue:   param,
-			ExpectedType: "bool",
-			Err:          err,
-		}
-	}
-	return b, nil
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 // QueryParamBool returns the query parameter with the given name as a bool.
@@ -234,7 +165,4 @@ func (c CommonContext[B]) QueryParamBoolErr(name string) (bool, error) {
 //	)
 //
 // and the query parameter does not exist in the HTTP request, it will return true.
-func (c CommonContext[B]) QueryParamBool(name string) bool {
-	param, _ := c.QueryParamBoolErr(name)
-	return param
-}
+func (c CommonContext[B]) QueryParamBool(name string) bool { _ = "STUB: not implemented"; return false }

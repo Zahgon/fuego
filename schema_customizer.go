@@ -1,14 +1,7 @@
 package fuego
 
 import (
-	"log/slog"
 	"reflect"
-	"slices"
-	"sort"
-	"strconv"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 
 	"github.com/getkin/kin-openapi/openapi3"
 )
@@ -21,43 +14,13 @@ import (
 //   - max=100 => max=100 (for integers)
 //   - max=100 => maxLength=100 (for strings)
 func parseValidate(tag reflect.StructTag, schema *openapi3.Schema) {
-	validateTag, ok := tag.Lookup("validate")
-	if !ok {
-		return
-	}
-
-	validateTags := strings.SplitSeq(validateTag, ",")
-	for validateTag := range validateTags {
-		if strings.HasPrefix(validateTag, "min=") {
-			minValue, err := strconv.Atoi(strings.Split(validateTag, "=")[1])
-			if err != nil {
-				slog.Warn("Min might be incorrect (should be integer)", "error", err)
-			}
-
-			if schema.Type.Is(openapi3.TypeInteger) {
-				minPtr := float64(minValue)
-				schema.Min = &minPtr
-			} else if schema.Type.Is(openapi3.TypeString) {
-				//nolint:gosec // disable G115
-				schema.MinLength = uint64(minValue)
-			}
-		}
-		if strings.HasPrefix(validateTag, "max=") {
-			maxValue, err := strconv.Atoi(strings.Split(validateTag, "=")[1])
-			if err != nil {
-				slog.Warn("Max might be incorrect (should be integer)", "error", err)
-			}
-			if schema.Type.Is(openapi3.TypeInteger) {
-				maxPtr := float64(maxValue)
-				schema.Max = &maxPtr
-			} else if schema.Type.Is(openapi3.TypeString) {
-				//nolint:gosec // disable G115
-				maxPtr := uint64(maxValue)
-				schema.MaxLength = &maxPtr
-			}
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+//nolint:gosec // disable G115
+
+//nolint:gosec // disable G115
 
 // determineFieldConstraints takes a reflect.Type and a schema,
 // and determines which fields should be marked as required and nullable.
@@ -66,100 +29,30 @@ func parseValidate(tag reflect.StructTag, schema *openapi3.Schema) {
 // - Are slices, maps, or pointers setting nullable to true
 // - Have the `required` validation tag setting nullable to true and required
 func determineFieldConstraints(t reflect.Type, schema *openapi3.Schema) {
-	if t.Kind() != reflect.Struct {
-		return
-	}
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
-
-		// Recurse into embedded struct fields
-		if f.Anonymous {
-			ft := f.Type
-			if ft.Kind() == reflect.Pointer {
-				ft = ft.Elem()
-			}
-			if ft.Kind() == reflect.Struct {
-				determineFieldConstraints(ft, schema)
-				continue
-			}
-		}
-
-		name := f.Name
-		// skip if it's a private field
-		firstRune, _ := utf8.DecodeRuneInString(name)
-		if unicode.IsLower(firstRune) {
-			continue
-		}
-
-		jsonTag := f.Tag.Get("json")
-		parts := strings.Split(jsonTag, ",")
-		if parts[0] != "" {
-			name = parts[0]
-		}
-		if name == "-" {
-			continue
-		}
-
-		hasRequired := slices.Contains(strings.Split(f.Tag.Get("validate"), ","), "required")
-		if !strings.Contains(jsonTag, ",omitempty") || hasRequired {
-			schema.Required = append(schema.Required, name)
-		}
-
-		prop, ok := schema.Properties[name]
-		if !ok {
-			// skip if properties is nil or
-			// no property for field. Common in xml parsing
-			continue
-		}
-		if isReferenceType(f.Type.Kind()) && !hasRequired {
-			prop.Value.Nullable = true
-		}
-	}
-	sort.Strings(schema.Required)
+	_ = "STUB: not implemented"
+	return
 }
 
-func isReferenceType(t reflect.Kind) bool {
-	return t == reflect.Slice || t == reflect.Map
-}
+// Recurse into embedded struct fields
+
+// skip if it's a private field
+
+// skip if properties is nil or
+// no property for field. Common in xml parsing
+
+func isReferenceType(t reflect.Kind) bool { _ = "STUB: not implemented"; return false }
 
 // parseExample parses the "example" tag and sets the schema example.
 // If the example type does not match the type of the property, it will log a warning.
 func parseExample(tag reflect.StructTag, schema *openapi3.Schema) {
-	example, ok := tag.Lookup("example")
-	if !ok {
-		return
-	}
-
-	switch {
-	case schema.Type.Is(openapi3.TypeInteger):
-		exNum, err := strconv.Atoi(example)
-		if err != nil {
-			slog.Warn("Example might be incorrect (should be integer)", "error", err)
-		}
-		schema.Example = exNum
-	case schema.Type.Is(openapi3.TypeNumber):
-		exNum, err := strconv.ParseFloat(example, 64)
-		if err != nil {
-			slog.Warn("Example might be incorrect (should be floating point number)", "error", err)
-		}
-		schema.Example = exNum
-	case schema.Type.Is(openapi3.TypeBoolean):
-		exBool, err := strconv.ParseBool(example)
-		if err != nil {
-			slog.Warn("Example might be incorrect (should be boolean)", "error", err)
-		}
-		schema.Example = exBool
-	default:
-		schema.Example = example
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // parseDescriptions parses the "description" tag and adds it to the schema description.
 func parseDescription(tag reflect.StructTag, schema *openapi3.Schema) {
-	description, ok := tag.Lookup("description")
-	if ok {
-		schema.Description = description
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // SchemaCustomizer parses struct tags and modifies the schema using kin-openapi3gen's
@@ -175,17 +68,13 @@ func parseDescription(tag reflect.StructTag, schema *openapi3.Schema) {
 //   - max=100 => max=100 (for integers)
 //   - max=100 => maxLength=100 (for strings)
 func SchemaCustomizer(name string, t reflect.Type, tag reflect.StructTag, schema *openapi3.Schema) error {
+	_ = "STUB: not implemented"
 	// Example
-	parseExample(tag, schema)
-
-	// Validation
-	parseValidate(tag, schema)
-
-	// Description
-	parseDescription(tag, schema)
-
-	// After we are done parsing tags, get the required tags
-	determineFieldConstraints(t, schema)
-
 	return nil
 }
+
+// Validation
+
+// Description
+
+// After we are done parsing tags, get the required tags

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"strings"
 
 	chiMiddleware "github.com/go-chi/chi/v5/middleware"
 	"github.com/rs/cors"
@@ -64,19 +63,10 @@ func main() {
 
 // InTransform will be called when using c.Body().
 // It can be used to transform the entity and raise custom errors
-func (r *Received) InTransform(context.Context) error {
-	r.Name = strings.ToLower(r.Name)
-	if r.Name == "fuego" {
-		return errors.New("fuego is not a name")
-	}
-	return nil
-}
+func (r *Received) InTransform(context.Context) error { _ = "STUB: not implemented"; return nil }
 
 // OutTransform will be called before sending data
-func (r *MyResponse) OutTransform(context.Context) error {
-	r.Message = strings.ToUpper(r.Message)
-	return nil
-}
+func (r *MyResponse) OutTransform(context.Context) error { _ = "STUB: not implemented"; return nil }
 
 var (
 	_ fuego.InTransformer  = &Received{}   // Ensure that *Received implements fuego.InTransformer
